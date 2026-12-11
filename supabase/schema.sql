@@ -261,3 +261,23 @@ begin
     end if;
   end loop;
 end $$;
+
+-- =====================================================================
+-- เสริมความปลอดภัย (รันซ้ำได้)
+-- =====================================================================
+revoke all on public.admins, public.orders, public.expenses from anon;
+revoke all on public.menu, public.settings from anon;
+grant select on public.menu, public.settings to anon;
+revoke truncate, references, trigger on all tables in schema public from authenticated;
+
+alter function public.orders_stamp() set search_path = public;
+alter function public.order_json(public.orders) set search_path = public;
+revoke execute on function public.orders_stamp() from public, anon, authenticated;
+revoke execute on function public.order_json(public.orders) from public, anon, authenticated;
+revoke execute on function public.is_admin() from public, anon;
+grant execute on function public.is_admin() to authenticated;
+
+update storage.buckets
+   set file_size_limit = 5242880,
+       allowed_mime_types = array['image/jpeg','image/png','image/webp']
+ where id = 'menu-images';
