@@ -464,7 +464,7 @@ input::placeholder{color:var(--ink-2);opacity:.7}
       </div>
       <button class="theme-btn" id="theme-btn" data-act="theme" aria-label="สลับธีม"></button>
     </div>
-    <nav class="switch" role="tablist" aria-label="โหมดการใช้งาน">
+    <nav class="switch" role="tablist" aria-label="โหมดการใช้งาน" style="display:none">
       <button role="tab" id="tab-pos" aria-selected="true" data-act="view" data-view="pos">หน้าร้าน</button>
       <button role="tab" id="tab-admin" aria-selected="false" data-act="view" data-view="admin">หลังบ้าน <span class="badge" id="badge-new" hidden>0</span></button>
     </nav>
@@ -1708,6 +1708,15 @@ async function init(){
   setInterval(()=>{if(!document.hidden&&S.canAdmin)loadOrders().catch(()=>{});},20000);
   setInterval(()=>{if(!document.hidden)loadPopular();},60000);
 }
+/* ซ่อนหลังบ้านจากลูกค้า: แท็บสลับโหมดและหน้าหลังบ้านจะโผล่เฉพาะเมื่อเปิดลิงก์ที่ลงท้ายด้วย #admin */
+function syncAdminGate(){
+  const on=location.hash==='#admin';
+  $('.switch').style.display=on?'':'none';
+  if(on&&S.view!=='admin')setView('admin');
+  else if(!on&&S.view==='admin')setView('pos');
+}
+window.addEventListener('hashchange',syncAdminGate);
+syncAdminGate();
 init();
 })();
 </script>
