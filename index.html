@@ -709,6 +709,7 @@ const durTxt=ms=>{if(ms<60000)return Math.max(0,Math.round(ms/1000))+' วิน
 const clockTxt=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600);return (h?h+':'+pad(Math.floor(s%3600/60)):Math.floor(s/60))+':'+pad(s%60);};
 const clock=since=>'<b class="clock" data-since="'+num(since)+'">'+clockTxt(Date.now()-num(since))+'</b>';
 const custName=o=>String(o.name||o.note||'').trim();
+const canReceipt=o=>!!o&&!!o.paid&&o.status!=='cancelled';
 const receiptNo=o=>dayKey(num(o.createdAt)).replace(/-/g,'').slice(2)+'-'+q3(o.no);
 const imgOk=p=>typeof p==='string'&&p.length>0;
 const pct=(a,b)=>b?(a/b*100).toFixed(1)+'%':'-';
@@ -1026,8 +1027,7 @@ function renderDone(){
       (done?'':'<div class="waitbox"><b>รอรับสินค้า</b><p>'+msg+'</p><p class="hint">สถานะจะเปลี่ยนเป็น “รับสินค้าแล้ว” เมื่อผู้ดูแลกดยืนยันว่าส่งมอบให้คุณแล้ว</p></div>')+stepsHtml(o);
   }else{S.unpaidSeen=o.id;body=payBlock(o);}
   const nm=custName(o);
-  $('#cart-done').innerHTML='<div class="ticket"><div class="ticket-top"><small>คิวของคุณ</small><div class="q">'+q3(o.no)+'</div>'+(nm?'<p class="tk-name">คุณ'+esc(nm)+'</p>':'')+'<span class="pill '+st.c+'" style="margin-top:8px;background:var(--surface);">'+st.t+'</span></div><div class="ticket-bot">'+body+receiptHtml(o)+
-    '<button class="btn lg" data-act="rc-save" data-id="'+esc(o.id)+'">บันทึกใบเสร็จเป็นรูป</button><button class="btn primary lg" data-act="new-order">สั่งออเดอร์ใหม่</button></div></div>';
+  $('#cart-done').innerHTML='<div class="ticket"><div class="ticket-top"><small>คิวของคุณ</small><div class="q">'+q3(o.no)+'</div>'+(nm?'<p class="tk-name">คุณ'+esc(nm)+'</p>':'')+'<span class="pill '+st.c+'" style="margin-top:8px;background:var(--surface);">'+st.t+'</span></div><div class="ticket-bot">'+body+(canReceipt(o)?receiptHtml(o)+'<button class="btn lg" data-act="rc-save" data-id="'+esc(o.id)+'">บันทึกใบเสร็จเป็นรูป</button>':'<p class="hint rc-wait" role="note">ใบเสร็จจะออกหลังร้านยืนยันว่าได้รับเงินแล้ว</p>')+'<button class="btn primary lg" data-act="new-order">สั่งออเดอร์ใหม่</button></div></div>';
 }
 function hotItems(){
   const sold=S.popular||{};
@@ -1072,7 +1072,7 @@ function orderCard(o){
     const payB=o.paid?'':'<button class="btn sm'+(claimed?' primary':'')+'" data-act="o-paid" data-id="'+id+'">'+(claimed?'ยืนยันว่าเงินเข้าแล้ว':'รับเงินแล้ว')+'</button>';
     act=(claimed?payB+nextB:nextB+payB)+'<button class="btn sm danger" data-act="o-cancel" data-id="'+id+'">'+(S.armed==='cancel:'+o.id?'แตะอีกครั้งเพื่อยกเลิก':'ยกเลิก')+'</button>';
   }
-  act+='<button class="btn sm" data-act="rc-open" data-id="'+id+'">ใบเสร็จ</button>';
+  if(canReceipt(o))act+='<button class="btn sm" data-act="rc-open" data-id="'+id+'">ใบเสร็จ</button>';
   let extra='';
   if(claimed)extra='<span class="pill st-new">ลูกค้าแจ้งโอนแล้ว · ตรวจยอด</span>';
   else if(live&&!o.paid&&o.pay==='qr')extra=expLeft(o)>0?'<span class="pill st-making">QR เหลือ '+mmss(expLeft(o))+'</span>':'<span class="pill st-x">QR หมดเวลา</span>';
@@ -1367,7 +1367,7 @@ async function receiptPng(o){
   return canvasBlob(c,'image/png');
 }
 async function saveReceipt(id){
-  const o=findOrder(id);if(!o)return;
+  const o=findOrder(id);if(!canReceipt(o))return;
   if(!S.dl){toast('มุมมองนี้บันทึกไฟล์ไม่ได้');return;}
   if(S.busy.has('rc'))return;S.busy.add('rc');
   try{const blob=await receiptPng(o);await S.dl.save({filename:'receipt-'+receiptNo(o)+'.png',data:blob});toast('บันทึกใบเสร็จแล้ว');}
@@ -1375,7 +1375,7 @@ async function saveReceipt(id){
   finally{S.busy.delete('rc');}
 }
 function openReceipt(id){
-  const o=findOrder(id);if(!o)return;S.rcId=id;
+  const o=findOrder(id);if(!canReceipt(o))return;S.rcId=id;
   $('#rc-body').innerHTML=receiptHtml(o);$('#rc-save').dataset.id=id;
   $('#sheet-rc').hidden=false;setTimeout(()=>$('#rc-close').focus(),30);
 }
