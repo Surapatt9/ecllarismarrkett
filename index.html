@@ -465,6 +465,44 @@ input::placeholder{color:var(--ink-2);opacity:.7}
 @media (min-width:640px){.hot-hero .hot-art{min-height:320px}.hot-hero-body{padding:28px 28px 28px 8px}.hot-hero .hot-name{font-size:2.3rem}.hot-cta .btn{width:auto;padding:0 28px}}
 @media (prefers-reduced-motion:reduce){.hot-hero .hot-art svg{animation:none}.hot-row{transition:none}}
 @media (prefers-reduced-motion:reduce){.cart,.switch-t,.switch-t::after,.timebar i{transition:none}.spin,.check{animation:none}}
+/* ---------- ภาษา · หน้าต้อนรับ · บทสอน ---------- */
+:root{--font:"IBM Plex Sans Thai","Noto Sans Thai","Noto Sans SC","Noto Sans JP","PingFang SC","Hiragino Sans","Microsoft YaHei","Yu Gothic",system-ui,sans-serif;--display:"Mitr","IBM Plex Sans Thai","Noto Sans Thai","Noto Sans SC","Noto Sans JP","PingFang SC","Hiragino Sans","Microsoft YaHei",system-ui,sans-serif}
+.hdr-tools{display:flex;gap:8px;align-items:center;position:relative;flex:none}
+.theme-btn.q{font:700 1.05rem var(--font)}
+.flag-svg{width:22px;height:15px;border-radius:3px;display:block;box-shadow:0 0 0 1px rgb(0 0 0 / .28)}
+.lang-menu{position:absolute;right:0;top:46px;z-index:60;min-width:176px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:6px;display:grid;gap:2px;box-shadow:0 12px 28px -10px rgb(5 24 14 / .45)}
+.lang-menu button{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:var(--ink);padding:8px 10px;border-radius:10px;text-align:left;font:500 .95rem var(--font);min-height:44px}
+.lang-menu button:hover{background:var(--surface-2)}
+.lang-menu button[aria-checked="true"]{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.welcome{position:fixed;inset:0;z-index:300;display:grid;place-items:center;overflow:auto;padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:var(--hdr) radial-gradient(var(--dot) 1.4px,transparent 1.6px) 0 0/18px 18px;color:var(--hdr-ink)}
+.w-card{width:min(420px,100%);display:grid;gap:18px;justify-items:center;text-align:center;padding:8px 0}
+.w-logo{width:112px;height:112px;border-radius:30px;background:#E4F5EA;display:grid;place-items:center;overflow:hidden;box-shadow:0 16px 34px -14px rgb(0 0 0 / .55)}
+.w-logo svg{width:100%;height:100%}
+.w-card h1{margin:0;font:600 2.2rem/1.15 var(--display);overflow-wrap:anywhere}
+.w-card .w-tag{margin:-8px 0 0;color:var(--hdr-dim);font-size:1rem}
+.w-langs{display:grid;gap:10px;justify-items:center;margin-top:4px;width:100%}
+.w-langs>small{color:var(--hdr-dim);font-weight:600;letter-spacing:.02em}
+.w-flags{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.w-flag{display:grid;gap:6px;justify-items:center;border:2px solid transparent;background:rgb(255 255 255 / .12);color:var(--hdr-ink);border-radius:16px;padding:10px 10px 8px;min-width:76px;font:600 .82rem var(--font)}
+.w-flag .flag-svg{width:48px;height:32px;border-radius:5px}
+.w-flag[aria-pressed="true"]{border-color:#FFD166;background:rgb(255 255 255 / .22)}
+.w-start{margin-top:6px;width:100%;background:#FFD166;border-color:#FFD166;color:#3A2200;font-size:1.1rem;min-height:56px;box-shadow:0 12px 26px -10px rgb(0 0 0 / .5)}
+.w-start:hover{background:#FFDA80}
+.tour{position:fixed;inset:0;z-index:280}
+.tour.dim{background:rgb(4 16 10 / .68)}
+.tour-hole{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgb(4 16 10 / .68);outline:3px solid #FFD166;outline-offset:2px;pointer-events:none;transition:all .22s ease}
+.tour-card{position:fixed;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 32px));background:var(--surface);color:var(--ink);border-radius:18px;padding:16px;display:grid;gap:10px;box-shadow:0 18px 44px -12px rgb(0 0 0 / .6)}
+.tour-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tour-step{font-size:.8rem;font-weight:600;color:var(--ink-2)}
+.tour-skip{border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink);border-radius:99px;padding:6px 16px;min-height:38px;font:600 .9rem var(--font)}
+.tour-dots{display:flex;gap:6px}
+.tour-dots i{width:8px;height:8px;border-radius:99px;background:var(--line-2)}
+.tour-dots i.on{background:var(--accent);width:22px}
+.tour-card h3{margin:0;font:600 1.15rem/1.3 var(--display)}
+.tour-card p{margin:0;color:var(--ink-2)}
+.tour-nav{display:flex;gap:8px;justify-content:flex-end}
+.tour-nav .btn{min-width:96px}
+@media (prefers-reduced-motion:reduce){.tour-hole{transition:none}}
 </style>
 
 <header class="top" id="top">
@@ -474,7 +512,12 @@ input::placeholder{color:var(--ink-2);opacity:.7}
         <span class="logo" aria-hidden="true" id="logo"></span>
         <span class="brand-txt"><b id="shop-name">ซันโดะครีม</b><small id="shop-tag">แซนด์วิชครีมญี่ปุ่น</small></span>
       </div>
-      <button class="theme-btn" id="theme-btn" data-act="theme" aria-label="สลับธีม"></button>
+      <div class="hdr-tools">
+        <button class="theme-btn q" id="help-btn" data-act="tour" type="button">?</button>
+        <button class="theme-btn" id="lang-btn" data-act="lang-open" type="button" aria-haspopup="true" aria-expanded="false"></button>
+        <button class="theme-btn" id="theme-btn" data-act="theme" aria-label="สลับธีม"></button>
+        <div class="lang-menu" id="lang-menu" role="menu" hidden></div>
+      </div>
     </div>
     <nav class="switch" role="tablist" aria-label="โหมดการใช้งาน" style="display:none">
       <button role="tab" id="tab-pos" aria-selected="true" data-act="view" data-view="pos">หน้าร้าน</button>
@@ -490,30 +533,30 @@ input::placeholder{color:var(--ink-2);opacity:.7}
     <div class="pos-grid">
       <div>
         <section id="hot-sec" class="hot" hidden aria-labelledby="hot-h">
-          <div class="sec-head hot-head"><span class="eyebrow"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.7 5.9 6.4.7-4.8 4.3 1.4 6.3L12 16.8 6.3 20l1.4-6.3L2.9 9.4l6.4-.7z"/></svg>แนะนำวันนี้</span><h2 id="hot-h">เมนูยอดฮิต</h2><p class="muted" id="hot-sub"></p></div>
+          <div class="sec-head hot-head"><span class="eyebrow"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.7 5.9 6.4.7-4.8 4.3 1.4 6.3L12 16.8 6.3 20l1.4-6.3L2.9 9.4l6.4-.7z"/>\1<span data-i="hot.eyebrow">แนะนำวันนี้</span>\2<h2 id="hot-h" data-i="hot.title">เมนูยอดฮิต</h2><p class="muted" id="hot-sub"></p></div>
           <div id="hot-hero"></div>
-          <ol id="hot-list" class="hot-list" aria-label="อันดับรองลงมา"></ol>
+          <ol id="hot-list" class="hot-list" data-i-al="hot.rest" aria-label="อันดับรองลงมา"></ol>
         </section>
-        <div class="sec-head"><h2 id="pos-h">เมนูทั้งหมด</h2><p class="muted">แตะ “เพิ่ม” เพื่อใส่ตะกร้า แล้วเลือกวิธีชำระเงิน</p></div>
+        <div class="sec-head"><h2 id="pos-h" data-i="menu.all">เมนูทั้งหมด</h2><p class="muted" data-i="menu.sub">แตะ “เพิ่ม” เพื่อใส่ตะกร้า แล้วเลือกวิธีชำระเงิน</p></div>
         <div id="menu-grid" class="menu-grid" aria-live="polite"></div>
       </div>
       <aside id="cart" class="cart" aria-labelledby="cart-title">
         <div class="cart-head">
           <h2 id="cart-title">ตะกร้า</h2>
-          <button class="icon-btn only-sheet" data-act="cart-close" aria-label="ปิดตะกร้า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          <button class="icon-btn only-sheet" data-act="cart-close" data-i-al="cart.close" aria-label="ปิดตะกร้า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
         <div id="cart-body">
           <div id="cart-lines"></div>
           <div class="field">
-            <label for="f-name">ชื่อผู้สั่ง <span class="req">(จำเป็น)</span></label>
-            <input id="f-name" maxlength="30" autocomplete="off" required aria-required="true" placeholder="เช่น ต้น หรือ มายด์">
+            <label for="f-name"><span data-i="name.label">ชื่อผู้สั่ง</span> <span class="req" data-i="name.req">(จำเป็น)</span></label>
+            <input id="f-name" maxlength="30" autocomplete="off" required aria-required="true" data-i-ph="name.ph" placeholder="เช่น ต้น หรือ มายด์">
           </div>
           <fieldset class="pay" id="pay">
-            <legend>วิธีชำระเงิน</legend>
-            <label class="opt"><input type="radio" name="pay" value="counter" checked><span class="opt-box"><b>ชำระที่ร้าน</b><small>เงินสดหรือจ่ายที่เคาน์เตอร์ตอนรับของ</small></span></label>
-            <label class="opt"><input type="radio" name="pay" value="qr"><span class="opt-box"><b>สแกน QR</b><small>พร้อมเพย์ ยอดตรงกับออเดอร์ · ชำระภายใน 10 นาที</small></span></label>
+            <legend data-i="pay.title">วิธีชำระเงิน</legend>
+            <label class="opt"><input type="radio" name="pay" value="counter" checked><span class="opt-box"><b data-i="pay.counter">ชำระที่ร้าน</b><small data-i="pay.counter.d">เงินสดหรือจ่ายที่เคาน์เตอร์ตอนรับของ</small></span></label>
+            <label class="opt"><input type="radio" name="pay" value="qr"><span class="opt-box"><b data-i="pay.qr">สแกน QR</b><small data-i="pay.qr.d">พร้อมเพย์ ยอดตรงกับออเดอร์ · ชำระภายใน 10 นาที</small></span></label>
           </fieldset>
-          <div class="total"><span>ยอดรวม</span><b id="cart-total">฿0</b></div>
+          <div class="total"><span data-i="total">ยอดรวม</span><b id="cart-total">฿0</b></div>
           <div>
             <button class="btn primary lg" id="btn-order" data-act="order" disabled>ยืนยันสั่งซื้อ</button>
             <p class="hint" id="order-hint" style="margin-top:8px"></p>
@@ -682,9 +725,30 @@ input::placeholder{color:var(--ink-2);opacity:.7}
 <div class="sheet-wrap" id="sheet-rc" hidden>
   <div class="scrim" data-act="rc-close"></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rc-title">
-    <div class="cart-head"><h3 id="rc-title">ใบเสร็จ</h3><button class="icon-btn" id="rc-close" data-act="rc-close" aria-label="ปิดใบเสร็จ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="cart-head"><h3 id="rc-title" data-i="rc.title">ใบเสร็จ</h3><button class="icon-btn" id="rc-close" data-act="rc-close" data-i-al="rc.close" aria-label="ปิดใบเสร็จ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div id="rc-body"></div>
-    <button class="btn primary lg" id="rc-save" data-act="rc-save">บันทึกใบเสร็จเป็นรูป</button>
+    <button class="btn primary lg" id="rc-save" data-act="rc-save" data-i="rc.save">บันทึกใบเสร็จเป็นรูป</button>
+  </div>
+</div>
+
+<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="w-name" hidden>
+  <div class="w-card">
+    <div class="w-logo" id="w-logo" aria-hidden="true"></div>
+    <h1 id="w-name"></h1>
+    <p class="w-tag" id="w-tag"></p>
+    <div class="w-langs" role="group" aria-labelledby="w-lang-l"><small id="w-lang-l"></small><div class="w-flags" id="w-flags"></div></div>
+    <button class="btn lg w-start" id="w-start" data-act="w-start" type="button"></button>
+  </div>
+</div>
+
+<div class="tour" id="tour" hidden>
+  <div class="tour-hole" id="tour-hole" hidden></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-t">
+    <div class="tour-top"><span class="tour-step" id="tour-step"></span><button class="tour-skip" type="button" data-act="tour-skip" id="tour-skip"></button></div>
+    <div class="tour-dots" id="tour-dots" aria-hidden="true"></div>
+    <h3 id="tour-t"></h3>
+    <p id="tour-p"></p>
+    <div class="tour-nav"><button class="btn" type="button" data-act="tour-prev" id="tour-prev"></button><button class="btn primary" type="button" data-act="tour-next" id="tour-next"></button></div>
   </div>
 </div>
 
@@ -724,12 +788,186 @@ const QR_TTL=10*60*1000;
 const expAt=o=>num(o.expiresAt)||(num(o.createdAt)+QR_TTL);
 const expLeft=o=>expAt(o)-Date.now();
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return pad(Math.floor(s/60))+':'+pad(s%60);};
+/* ================= ภาษา (ไทย · English · 中文 · 日本語) ================= */
+const I18N={};
+let LANG=(()=>{const ok=['th','en','zh','ja'];let v=null;try{v=localStorage.getItem('ks_lang');}catch(e){}if(ok.indexOf(v)>=0)return v;const n=String((navigator.languages&&navigator.languages[0])||navigator.language||'th').toLowerCase().slice(0,2);return ok.indexOf(n)>=0?n:'th';})();
+function addI(rows){for(const r of rows){['th','en','zh','ja'].forEach((l,i)=>{(I18N[l]||(I18N[l]={}))[r[0]]=r[i+1];});}}
+function tr(k,v){const L=I18N[LANG];let s=L&&L[k]!=null?L[k]:(I18N.en[k]!=null?I18N.en[k]:(I18N.th[k]!=null?I18N.th[k]:k));return v?s.replace(/\{(\w+)\}/g,(m,x)=>v[x]!=null?v[x]:m):s;}
+const payTxt=p=>tr(p==='qr'?'pay.qr':'pay.counter');
+const SRV_ERR={'กรุณาใส่ชื่อผู้สั่ง (1–30 ตัวอักษร)':'e.name','วิธีชำระเงินไม่ถูกต้อง':'e.pay','ตะกร้าว่างหรือมีรายการมากเกินไป':'e.cart','จำนวนสินค้าไม่ถูกต้อง':'e.qty','เมนูที่เลือกหมดแล้วหรือไม่มีอยู่':'e.gone','ไม่พบออเดอร์':'e.noorder','คำสั่งไม่ถูกต้อง':'e.action'};
+addI([
+ /* หน้าต้อนรับ / หัวเว็บ */
+ ['w.tap','แตะที่นี่เพื่อเริ่มใช้งาน','Tap here to start','点击此处开始使用','ここをタップして始める'],
+ ['w.lang','เลือกภาษา','Choose your language','选择语言','言語を選択'],
+ ['h.lang','เปลี่ยนภาษา','Change language','切换语言','言語を変更'],
+ ['h.help','ดูบทสอนการใช้งาน','How to order (tutorial)','查看使用教程','使い方を見る'],
+ ['th.light','เปลี่ยนเป็นธีมสว่าง','Switch to light theme','切换到浅色主题','ライトテーマに切り替え'],
+ ['th.dark','เปลี่ยนเป็นธีมมืด','Switch to dark theme','切换到深色主题','ダークテーマに切り替え'],
+ /* บทสอน */
+ ['tour.skip','ข้าม','Skip','跳过','スキップ'],
+ ['tour.next','ถัดไป','Next','下一步','次へ'],
+ ['tour.prev','ย้อนกลับ','Back','上一步','戻る'],
+ ['tour.done','เริ่มสั่งเลย','Start ordering','开始点单','注文を始める'],
+ ['tour.step','ขั้นที่ {i} จาก {n}','Step {i} of {n}','第 {i} 步，共 {n} 步','ステップ {i}/{n}'],
+ ['tour.1.t','เลือกเมนูที่ชอบ','Pick what you like','选择喜欢的口味','好きなメニューを選ぶ'],
+ ['tour.1.p','ดูเมนูยอดฮิตและเมนูทั้งหมดของร้านได้ในหน้านี้','Browse our popular picks and the full menu right here.','在这里可以看到人气推荐和全部菜单。','人気メニューと全メニューをここで見られます。'],
+ ['tour.2.t','แตะ “เพิ่ม” ใส่ตะกร้า','Tap “Add” to put it in your cart','点击“加入”放入购物车','「追加」でカートに入れる'],
+ ['tour.2.p','กด + หรือ − เพื่อปรับจำนวนได้ตามต้องการ','Use + and − to change the quantity.','用 + 和 − 调整数量。','＋と－で数量を変えられます。'],
+ ['tour.3.t','ตรวจตะกร้า','Check your cart','查看购物车','カートを確認'],
+ ['tour.3.p','ตะกร้าแสดงรายการและยอดรวม บนมือถือให้แตะแถบด้านล่างเพื่อเปิดตะกร้า','Your cart shows the items and the total. On a phone, tap the bar at the bottom to open it.','购物车会显示商品和合计。手机上请点击底部栏打开。','カートに商品と合計が表示されます。スマホでは画面下のバーをタップして開きます。'],
+ ['tour.4.t','ใส่ชื่อของคุณ','Enter your name','填写您的姓名','お名前を入力'],
+ ['tour.4.p','พิมพ์ชื่อเพื่อให้ร้านเรียกคิวได้ถูกคน ต้องกรอกก่อนสั่งซื้อ','So we can call the right person. Required before you can order.','方便店家叫号，下单前必须填写。','呼び出しに使います。注文前に必ず入力してください。'],
+ ['tour.5.t','เลือกวิธีชำระเงิน','Choose how to pay','选择付款方式','支払い方法を選ぶ'],
+ ['tour.5.p','จ่ายที่เคาน์เตอร์ หรือสแกน QR พร้อมเพย์ (QR ใช้ได้ภายใน 10 นาที)','Pay at the counter, or scan a PromptPay QR (valid for 10 minutes).','可在柜台付款，或扫描 PromptPay 二维码（10 分钟内有效）。','カウンター払い、またはPromptPayのQRコード（10分間有効）。'],
+ ['tour.6.t','รับคิวและรอรับสินค้า','Get your queue number','领取排队号并等待取货','整理番号を受け取る'],
+ ['tour.6.p','หลังสั่งจะได้เลขคิว เมื่อร้านยืนยันว่าได้รับเงินแล้วจะขึ้น “ชำระเงินสำเร็จ” พร้อมใบเสร็จให้บันทึกเป็นรูป','After ordering you get a queue number. Once the shop confirms your payment you will see “Payment successful” and can save your receipt as an image.','下单后会得到排队号。店家确认收款后会显示“付款成功”，并可将小票保存为图片。','注文すると整理番号が出ます。お店が入金を確認すると「お支払い完了」と表示され、レシートを画像で保存できます。'],
+ /* เมนูยอดฮิต */
+ ['hot.eyebrow','แนะนำวันนี้','Recommended today','今日推荐','本日のおすすめ'],
+ ['hot.title','เมนูยอดฮิต','Popular picks','人气菜单','人気メニュー'],
+ ['hot.rest','อันดับรองลงมา','Runners-up','其他排名','その他のランキング'],
+ ['hot.sub.rank','ขายดีที่สุดในช่วง 30 วันที่ผ่านมา','Best seller in the last 30 days','近 30 天销量最高','過去30日で一番売れています'],
+ ['hot.sub.rec','เมนูแนะนำจากร้าน','Recommended by the shop','店家推荐','お店のおすすめ'],
+ ['hot.badge.rank','ยอดฮิตอันดับ 1','No. 1 best seller','销量第一','人気 No.1'],
+ ['hot.badge.rec','เมนูแนะนำ','Recommended','推荐','おすすめ'],
+ ['hot.sold30','ชิ้นที่ขายใน 30 วัน','sold in 30 days','近 30 天售出（件）','30日間の販売数'],
+ ['hot.new','ใหม่','New','新品','新着'],
+ ['hot.price','ราคาต่อชิ้น','Price each','单价','1個あたり'],
+ ['hot.rankn','อันดับ {n}','Rank {n}','第 {n} 名','{n}位'],
+ ['hot.soldn','ขายแล้ว {n} ชิ้น · ','{n} sold · ','已售 {n} 件 · ','{n}個販売 · '],
+ ['hero.cta','สั่งเลย','Order now','立即点单','今すぐ注文'],
+ /* เมนู */
+ ['menu.all','เมนูทั้งหมด','All items','全部菜单','全メニュー'],
+ ['menu.sub','แตะ “เพิ่ม” เพื่อใส่ตะกร้า แล้วเลือกวิธีชำระเงิน','Tap “Add” to fill your cart, then choose how to pay.','点击“加入”放入购物车，然后选择付款方式。','「追加」でカートに入れて、支払い方法を選びます。'],
+ ['menu.soldout','หมดแล้ว','Sold out','已售罄','売り切れ'],
+ ['add','เพิ่ม','Add','加入','追加'],
+ ['a.qty','จำนวน {n}','Quantity of {n}','{n} 数量','{n} の数量'],
+ ['a.dec','ลด {n}','Remove one {n}','减少 {n}','{n} を減らす'],
+ ['a.inc','เพิ่ม {n}','Add one {n}','增加 {n}','{n} を増やす'],
+ ['a.add','เพิ่ม {n} ลงตะกร้า','Add {n} to cart','将 {n} 加入购物车','{n} をカートに追加'],
+ ['a.order','สั่ง {n} ใส่ตะกร้า','Order {n} (add to cart)','点 {n}（加入购物车）','{n} を注文（カートに追加）'],
+ ['menu.none','ยังไม่มีเมนู','No menu items yet','暂无菜单','メニューはまだありません'],
+ ['menu.loading','กำลังโหลดเมนู','Loading menu','正在加载菜单','メニューを読み込み中'],
+ /* ตะกร้า */
+ ['cart.title','ตะกร้า','Cart','购物车','カート'],
+ ['cart.yourOrder','ออเดอร์ของคุณ','Your order','您的订单','ご注文'],
+ ['cart.close','ปิดตะกร้า','Close cart','关闭购物车','カートを閉じる'],
+ ['cart.bar','ตะกร้า · {n} ชิ้น','Cart · {n} items','购物车 · {n} 件','カート · {n}点'],
+ ['cart.empty','ตะกร้ายังว่าง แตะ “เพิ่ม” ที่เมนูเพื่อเริ่มสั่ง','Your cart is empty. Tap “Add” on a menu item to begin.','购物车是空的，点击菜单上的“加入”开始点单。','カートは空です。メニューの「追加」をタップして始めましょう。'],
+ ['name.label','ชื่อผู้สั่ง','Your name','订购人姓名','お名前'],
+ ['name.req','(จำเป็น)','(required)','（必填）','（必須）'],
+ ['name.ph','เช่น ต้น หรือ มายด์','e.g. Ton or Mind','例如：小明','例：たろう'],
+ ['pay.title','วิธีชำระเงิน','Payment method','付款方式','お支払い方法'],
+ ['pay.counter','ชำระที่ร้าน','Pay at the shop','店内付款','店頭で支払い'],
+ ['pay.counter.d','เงินสดหรือจ่ายที่เคาน์เตอร์ตอนรับของ','Cash or pay at the counter when you pick up','取货时在柜台付现金或其他方式','受け取り時にカウンターで支払い'],
+ ['pay.qr','สแกน QR','Scan QR','扫码支付','QRで支払い'],
+ ['pay.qr.d','พร้อมเพย์ ยอดตรงกับออเดอร์ · ชำระภายใน 10 นาที','PromptPay, exact amount · pay within 10 minutes','PromptPay，金额与订单一致 · 10 分钟内付款','PromptPay・注文金額どおり・10分以内にお支払い'],
+ ['total','ยอดรวม','Total','合计','合計'],
+ ['order.btn','ยืนยันสั่งซื้อ','Place order','确认下单','注文する'],
+ ['order.sending','กำลังส่งออเดอร์…','Sending your order…','正在提交订单…','注文を送信中…'],
+ ['order.offline','ยังเชื่อมต่อระบบไม่ได้','Can’t connect yet','暂时无法连接','まだ接続できません'],
+ ['order.hint.name','ใส่ชื่อผู้สั่งก่อน แล้วจึงกดยืนยันสั่งซื้อ','Enter your name first, then place your order.','请先填写姓名，再确认下单。','先にお名前を入力してから注文してください。'],
+ ['order.hint.view','บัญชีนี้ดูได้อย่างเดียว ขอสิทธิ์ผู้ร่วมแก้ไขจากเจ้าของร้านเพื่อสั่งซื้อ','This account is view-only. Ask the shop owner for edit access to order.','此账号仅可查看，请向店主申请编辑权限后再下单。','このアカウントは閲覧専用です。注文するには店主に編集権限を依頼してください。'],
+ ['order.hint.qr','หลังกดสั่งซื้อ จะแสดง QR ให้สแกนจ่ายตามยอดทันที','After you order, a QR code for the exact amount appears right away.','下单后会立即显示对应金额的二维码。','注文するとすぐに金額どおりのQRコードが表示されます。'],
+ ['order.hint.counter','จ่ายที่เคาน์เตอร์ตอนรับสินค้า','Pay at the counter when you pick up.','取货时在柜台付款。','受け取り時にカウンターでお支払いください。'],
+ ['toast.name','ใส่ชื่อผู้สั่งก่อนสั่งซื้อ','Please enter your name before ordering','下单前请先填写姓名','注文前にお名前を入力してください'],
+ /* ตั๋วคิว */
+ ['last.cancelled','ออเดอร์ล่าสุด · ยกเลิกแล้ว','Latest order · cancelled','最新订单 · 已取消','直近の注文 · キャンセル済み'],
+ ['last.done','รับสินค้าแล้ว · คิว {q}','Picked up · Queue {q}','已取货 · 排队号 {q}','受け取り済み · 番号 {q}'],
+ ['last.paid','ชำระสำเร็จ · รอรับสินค้า · คิว {q}','Paid · Waiting for pickup · Queue {q}','付款成功 · 等待取货 · 排队号 {q}','お支払い完了 · 受け取り待ち · 番号 {q}'],
+ ['last.claimed','รอตรวจยอดเงิน · คิว {q}','Checking payment · Queue {q}','核对款项中 · 排队号 {q}','入金確認中 · 番号 {q}'],
+ ['last.qr','ออเดอร์ล่าสุด · คิว {q} · รอชำระ','Latest order · Queue {q} · Awaiting payment','最新订单 · 排队号 {q} · 待付款','直近の注文 · 番号 {q} · お支払い待ち'],
+ ['last.cnt','ออเดอร์ล่าสุด · คิว {q} · ชำระที่ร้าน','Latest order · Queue {q} · Pay at shop','最新订单 · 排队号 {q} · 店内付款','直近の注文 · 番号 {q} · 店頭払い'],
+ ['tk.queue','คิวของคุณ','Your queue number','您的排队号','あなたの整理番号'],
+ ['tk.name','คุณ{n}','{n}','{n}','{n} 様'],
+ ['st.new','รอทำ','Waiting','待制作','準備待ち'],
+ ['st.making','กำลังทำ','Preparing','制作中','調理中'],
+ ['st.ready','พร้อมรับ','Ready for pickup','可取货','受け取り可'],
+ ['st.done','เสร็จสิ้น','Completed','已完成','完了'],
+ ['st.cancelled','ยกเลิก','Cancelled','已取消','キャンセル'],
+ ['cancelled.msg','ออเดอร์นี้ถูกยกเลิก','This order was cancelled.','此订单已取消。','この注文はキャンセルされました。'],
+ ['paid.toast','ชำระเงินสำเร็จแล้ว','Payment successful','付款成功','お支払いが完了しました'],
+ ['paid.ok','ชำระเงินสำเร็จ','Payment successful','付款成功','お支払い完了'],
+ ['done.ok','รับสินค้าเรียบร้อย','Order picked up','已取货','受け取り完了'],
+ ['done.sub','รับสินค้าเมื่อ {t}{dur} · ขอบคุณที่อุดหนุน','Picked up at {t}{dur} · Thank you!','{t} 已取货{dur} · 感谢惠顾','{t} に受け取り{dur} · ご利用ありがとうございました'],
+ ['done.dur',' · ใช้เวลาทำ {d}',' · prepared in {d}',' · 制作用时 {d}',' · 調理時間 {d}'],
+ ['wait.title','รอรับสินค้า','Waiting for pickup','等待取货','受け取り待ち'],
+ ['wait.hint','สถานะจะเปลี่ยนเป็น “รับสินค้าแล้ว” เมื่อผู้ดูแลกดยืนยันว่าส่งมอบให้คุณแล้ว','This will change to “Picked up” once the shop confirms the handover.','店家确认交付后，状态会变为“已取货”。','お店が受け渡しを確認すると「受け取り済み」に変わります。'],
+ ['msg.new','ร้านรับออเดอร์แล้ว กำลังเตรียมสินค้าให้คุณ · รอคิวมาแล้ว {c}','The shop has your order and is getting it ready · waiting {c}','店家已收到订单，正在为您准备 · 已等待 {c}','ご注文を受け付けました。準備中です · 待ち時間 {c}'],
+ ['msg.making','ร้านกำลังทำสินค้าของคุณ','The shop is making your order','店家正在为您制作','ただいま調理中です'],
+ ['msg.making.x',' · เริ่มทำ {a} · ผ่านไป {c}',' · started {a} · {c} elapsed',' · {a} 开始制作 · 已过 {c}',' · {a} 開始 · 経過 {c}'],
+ ['msg.ready','สินค้าพร้อมแล้ว มารับที่เคาน์เตอร์ได้เลย แจ้งเลขคิว {q}','Your order is ready. Pick it up at the counter and give queue number {q}.','已准备好，请到柜台取货并告知排队号 {q}。','ご用意できました。カウンターで番号 {q} をお伝えください。'],
+ ['msg.ready.x',' · พร้อมเมื่อ {a}',' · ready at {a}',' · {a} 完成',' · {a} 完成'],
+ ['msg.ready.d',' (ทำ {d})',' (took {d})','（用时 {d}）','（所要 {d}）'],
+ ['new.order','สั่งออเดอร์ใหม่','Place a new order','重新下单','新しく注文する'],
+ /* ชำระเงิน / QR */
+ ['qr.fail','สร้าง QR ไม่สำเร็จ แจ้งพนักงานเพื่อชำระเงิน','Couldn’t create the QR code. Please ask the staff to pay.','二维码生成失败，请告知店员付款。','QRコードを作成できませんでした。スタッフにお声がけください。'],
+ ['qr.demo','QR ตัวอย่าง ยังจ่ายเงินจริงไม่ได้ ผู้ดูแลต้องใส่เลขพร้อมเพย์ที่ หลังบ้าน › ตั้งค่า','Sample QR. It can’t be used to pay yet because the shop hasn’t added its PromptPay number.','示例二维码，暂不能付款（店家尚未设置 PromptPay 号码）。','サンプルQRです。お店がPromptPay番号を設定するまで支払いには使えません。'],
+ ['pay.wait.counter','รอชำระที่เคาน์เตอร์','Waiting for payment at the counter','等待在柜台付款','カウンターでのお支払い待ち'],
+ ['pay.note.counter','แจ้งเลขคิว {q} ที่เคาน์เตอร์เพื่อชำระเงิน หน้านี้จะขึ้น “ชำระเงินสำเร็จ” ทันทีที่ร้านรับเงินแล้ว','Give queue number {q} at the counter to pay. This page shows “Payment successful” as soon as the shop receives your money.','请在柜台告知排队号 {q} 并付款。店家收款后，本页会立即显示“付款成功”。','カウンターで番号 {q} をお伝えのうえお支払いください。入金が確認されるとこの画面に「お支払い完了」と表示されます。'],
+ ['verify.t','ร้านกำลังตรวจสอบยอดเงิน','The shop is checking your payment','店家正在核对款项','お店が入金を確認中です'],
+ ['verify.p','แจ้งโอนเมื่อ {a} · หน้านี้จะขึ้น “ชำระเงินสำเร็จ” ทันทีที่ผู้ดูแลยืนยันว่าเงินเข้าบัญชีแล้ว','Reported at {a} · This page shows “Payment successful” as soon as the shop confirms the money arrived.','{a} 已通知转账 · 店家确认收到款项后，本页会立即显示“付款成功”。','{a} に送金を連絡済み · お店が入金を確認するとこの画面に「お支払い完了」と表示されます。'],
+ ['verify.back','ยังไม่ได้โอน กลับไปที่ QR','I haven’t paid yet. Back to the QR','还没转账，返回二维码','まだ送金していません。QRに戻る'],
+ ['exp.t','QR หมดเวลาแล้ว','This QR code has expired','二维码已过期','QRコードの有効期限が切れました'],
+ ['exp.p','อย่าสแกน QR เดิมซ้ำ ขอ QR ใหม่เพื่อชำระ หรือกด “โอนไปแล้ว” ถ้าชำระไปก่อนหมดเวลา','Don’t scan the old QR again. Request a new one, or tap “I’ve paid” if you paid before it expired.','请勿再扫旧二维码。请重新获取，或若在过期前已付款请点击“已转账”。','古いQRは使わないでください。新しいQRを取得するか、期限内に支払い済みなら「送金済み」をタップしてください。'],
+ ['qr.renew','ขอ QR ใหม่ · ชำระภายใน 10 นาที','Get a new QR · pay within 10 minutes','重新获取二维码 · 10 分钟内付款','QRを再取得 · 10分以内にお支払い'],
+ ['qr.claim2','โอนไปแล้ว แจ้งร้านตรวจยอด','I’ve paid. Tell the shop to check','已转账，通知店家核对','送金済み。お店に確認を依頼'],
+ ['to.counter','เปลี่ยนไปจ่ายที่ร้าน','Pay at the shop instead','改为店内付款','店頭払いに変更'],
+ ['qr.within','ชำระภายใน','Pay within','请在以下时间内付款','お支払い期限'],
+ ['qr.note','สแกนด้วยแอปธนาคาร โอนแล้วกดปุ่มด้านล่างเพื่อแจ้งร้านตรวจยอด','Scan with your banking app, then tap the button below to tell the shop.','用银行 App 扫码转账，然后点击下方按钮通知店家核对。','銀行アプリでスキャンして送金し、下のボタンでお店に連絡してください。'],
+ ['qr.claim','โอนเงินแล้ว แจ้งร้านตรวจยอด','I’ve paid. Tell the shop to check','已转账，通知店家核对','送金済み。お店に確認を依頼'],
+ ['steps.aria','ความคืบหน้าของออเดอร์','Order progress','订单进度','注文の進行状況'],
+ ['steps.1','ชำระเงินแล้ว','Paid','已付款','支払い済み'],
+ ['steps.2','เตรียมสินค้า','Preparing','准备中','調理中'],
+ ['steps.3','พร้อมรับ','Ready','可取货','受け取り可'],
+ ['steps.4','รับสินค้าแล้ว','Picked up','已取货','受け取り済み'],
+ /* ใบเสร็จ */
+ ['rc.title','ใบเสร็จ','Receipt','小票','レシート'],
+ ['rc.close','ปิดใบเสร็จ','Close receipt','关闭小票','レシートを閉じる'],
+ ['rc.save','บันทึกใบเสร็จเป็นรูป','Save receipt as image','将小票保存为图片','レシートを画像で保存'],
+ ['rc.wait','ใบเสร็จจะออกหลังร้านยืนยันว่าได้รับเงินแล้ว','Your receipt appears once the shop confirms payment.','店家确认收款后将出具小票。','お店が入金を確認するとレシートが発行されます。'],
+ ['rc.paid','ชำระแล้ว','PAID','已付款','支払い済み'],
+ ['rc.head.paid','ใบเสร็จรับเงิน','Receipt','收款小票','領収レシート'],
+ ['rc.head.x','ใบสั่งซื้อ (ยกเลิก)','Order slip (cancelled)','订单（已取消）','注文書（キャンセル）'],
+ ['rc.head.unpaid','ใบสั่งซื้อ (ยังไม่ชำระ)','Order slip (unpaid)','订单（未付款）','注文書（未払い）'],
+ ['rc.no','เลขที่','No.','编号','番号'],
+ ['rc.q','คิว','Queue','排队号','整理番号'],
+ ['rc.cust','ลูกค้า','Customer','顾客','お客様'],
+ ['rc.at','สั่งเมื่อ','Ordered','下单时间','注文日時'],
+ ['rc.by','ชำระโดย','Paid by','付款方式','お支払い'],
+ ['rc.status','สถานะ','Status','状态','状態'],
+ ['rc.prep','เวลาทำ','Prep time','制作用时','調理時間'],
+ ['rc.pick','รับสินค้า','Picked up','取货时间','受け取り'],
+ ['rc.thanks','ขอบคุณที่อุดหนุน','Thank you for your order','感谢惠顾','ご利用ありがとうございました'],
+ ['rc.issued','ออกเมื่อ {t}','Issued {t}','出具时间 {t}','発行 {t}'],
+ ['rc.word','ใบเสร็จ','the receipt','小票','レシート'],
+ ['status.cancel','ยกเลิก','Cancelled','已取消','キャンセル'],
+ ['status.paid','ชำระแล้ว','Paid','已付款','支払い済み'],
+ ['status.unpaid','ยังไม่ชำระ','Unpaid','未付款','未払い'],
+ ['toast.saved','บันทึกใบเสร็จแล้ว','Receipt saved','小票已保存','レシートを保存しました'],
+ ['toast.nosave','มุมมองนี้บันทึกไฟล์ไม่ได้','This view can’t save files','当前界面无法保存文件','この画面ではファイルを保存できません'],
+ ['err.save','บันทึก{w}ไม่สำเร็จ','Couldn’t save {w}','无法保存{w}','{w}を保存できませんでした'],
+ ['err.rate','มีหน้าต่างบันทึกไฟล์เปิดอยู่ ลองอีกครั้ง','A save window is already open. Try again.','已有保存窗口打开，请重试。','保存ウィンドウが開いています。もう一度お試しください。'],
+ ['err.host','แอปนี้บันทึกไฟล์ไม่ได้ เปิดในเบราว์เซอร์หรือคอมพิวเตอร์แทน','This app can’t save files. Open it in a browser or on a computer.','此应用无法保存文件，请在浏览器或电脑上打开。','このアプリではファイルを保存できません。ブラウザかパソコンで開いてください。'],
+ ['notice.slow','เชื่อมต่อระบบช้า ข้อมูลที่เห็นอาจยังไม่เป็นปัจจุบัน','The connection is slow. What you see may be out of date.','连接较慢，显示的信息可能不是最新的。','接続が遅いため、表示が最新でない可能性があります。'],
+ ['e.perm','บัญชีนี้ไม่มีสิทธิ์ทำรายการนี้','This account isn’t allowed to do that.','此账号无权执行该操作。','このアカウントにはこの操作の権限がありません。'],
+ ['e.name','กรุณาใส่ชื่อผู้สั่ง (1–30 ตัวอักษร)','Please enter your name (1–30 characters).','请填写姓名（1–30 个字符）。','お名前を入力してください（1〜30文字）。'],
+ ['e.pay','วิธีชำระเงินไม่ถูกต้อง','Invalid payment method.','付款方式无效。','支払い方法が正しくありません。'],
+ ['e.cart','ตะกร้าว่างหรือมีรายการมากเกินไป','The cart is empty or has too many items.','购物车为空或商品过多。','カートが空か、商品が多すぎます。'],
+ ['e.qty','จำนวนสินค้าไม่ถูกต้อง','Invalid quantity.','数量无效。','数量が正しくありません。'],
+ ['e.gone','เมนูที่เลือกหมดแล้วหรือไม่มีอยู่','The selected item is sold out or unavailable.','所选菜品已售罄或不存在。','選択した商品は売り切れか、存在しません。'],
+ ['e.noorder','ไม่พบออเดอร์','Order not found.','未找到订单。','注文が見つかりません。'],
+ ['e.action','คำสั่งไม่ถูกต้อง','Invalid action.','操作无效。','無効な操作です。'],
+ ['d.s','{n} วินาที','{n} sec','{n} 秒','{n}秒'],
+ ['d.m','{n} นาที','{n} min','{n} 分钟','{n}分'],
+ ['d.hm','{h} ชม. {m} นาที','{h} h {m} min','{h} 小时 {m} 分钟','{h}時間{m}分']
+]);
+
 const LS={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
 
 /* ================= time, receipt and image helpers ================= */
-const fullDate=ms=>{const d=new Date(ms);return d.getDate()+' '+MON[d.getMonth()]+' '+(d.getFullYear()+543);};
+const fullDate=ms=>{const d=new Date(ms);if(LANG==='th')return d.getDate()+' '+MON[d.getMonth()]+' '+(d.getFullYear()+543);const y=d.getFullYear(),mo=d.getMonth(),dd=d.getDate();if(LANG==='en')return dd+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][mo]+' '+y;return y+'年'+(mo+1)+'月'+dd+'日';};
 const fullDT=ms=>fullDate(ms)+' '+hhmm(ms);
-const durTxt=ms=>{if(ms<60000)return Math.max(0,Math.round(ms/1000))+' วินาที';const m=Math.round(ms/60000);return m<60?m+' นาที':Math.floor(m/60)+' ชม. '+(m%60)+' นาที';};
+const durTxt=ms=>{if(ms<60000)return tr('d.s',{n:Math.max(0,Math.round(ms/1000))});const m=Math.round(ms/60000);return m<60?tr('d.m',{n:m}):tr('d.hm',{h:Math.floor(m/60),m:m%60});};
 const clockTxt=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600);return (h?h+':'+pad(Math.floor(s%3600/60)):Math.floor(s/60))+':'+pad(s%60);};
 const clock=since=>'<b class="clock" data-since="'+num(since)+'">'+clockTxt(Date.now()-num(since))+'</b>';
 const custName=o=>String(o.name||o.note||'').trim();
@@ -745,7 +983,7 @@ const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
 const mqDark=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
 function effTheme(){const t=document.documentElement.getAttribute('data-theme');return t==='dark'||t==='light'?t:(mqDark&&mqDark.matches?'dark':'light');}
-function paintTheme(){const b=$('#theme-btn');if(!b)return;const d=effTheme()==='dark',l=d?'เปลี่ยนเป็นธีมสว่าง':'เปลี่ยนเป็นธีมมืด';b.innerHTML=d?SUN:MOON;b.setAttribute('aria-label',l);b.title=l;}
+function paintTheme(){const b=$('#theme-btn');if(!b)return;const d=effTheme()==='dark',l=d?tr('th.light'):tr('th.dark');b.innerHTML=d?SUN:MOON;b.setAttribute('aria-label',l);b.title=l;}
 function setTheme(t){document.documentElement.setAttribute('data-theme',t);LS.set('ks_theme',t);paintTheme();}
 {const t=LS.get('ks_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}
 if(mqDark&&mqDark.addEventListener)mqDark.addEventListener('change',paintTheme);
@@ -814,8 +1052,8 @@ const S={db:null,dbState:'pending',canAdmin:null,canWrite:null,dl:null,
 let toastT=0;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;},3400);}
 function errMsg(e){const c=e&&e.code;
-  if(c==='P0001'&&e.message)return e.message;
-  if(c==='42501'||c==='PGRST301'||(e&&e.statusCode==='403'))return 'บัญชีนี้ไม่มีสิทธิ์ทำรายการนี้';
+  if(c==='P0001'&&e.message)return SRV_ERR[e.message]?tr(SRV_ERR[e.message]):e.message;
+  if(c==='42501'||c==='PGRST301'||(e&&e.statusCode==='403'))return tr('e.perm');
   if(e&&/payload too large|exceeded the maximum/i.test(e.message||''))return 'รูปใหญ่เกินไป ลองใช้รูปที่เล็กลง';
   if(c==='invalid_argument')return 'ทำรายการนี้ไม่ได้ บัญชีนี้อาจไม่มีสิทธิ์แก้ไขข้อมูล';
   if(c==='quota_exceeded')return 'พื้นที่เก็บข้อมูลเต็ม ลบข้อมูลเก่าออกก่อน';
@@ -948,11 +1186,11 @@ function ranksHtml(rows,cssVar,subFn,emptyMsg){
 /* ================= render: POS ================= */
 function ctlHtml(m,off,compact){
   const q=S.cart[m.id]||0,id=esc(m.id),nm=esc(m.name);
-  if(off)return '<span class="pill st-x">หมดแล้ว</span>';
-  if(q>0)return '<div class="step" role="group" aria-label="จำนวน '+nm+'"><button data-act="dec" data-id="'+id+'" aria-label="ลด '+nm+'">−</button><output>'+q+'</output><button data-act="inc" data-id="'+id+'" aria-label="เพิ่ม '+nm+'">+</button></div>';
-  if(compact==='hero')return '<button class="btn lg hero-cta" data-act="inc" data-id="'+id+'" aria-label="สั่ง '+nm+' ใส่ตะกร้า">'+ICON.plus+'สั่งเลย · '+baht(m.price)+'</button>';
-  return compact?'<button class="add-mini" data-act="inc" data-id="'+id+'" aria-label="เพิ่ม '+nm+' ลงตะกร้า">'+ICON.plus+'</button>'
-    :'<button class="btn primary sm" data-act="inc" data-id="'+id+'" aria-label="เพิ่ม '+nm+' ลงตะกร้า">'+ICON.plus+'เพิ่ม</button>';
+  if(off)return '<span class="pill st-x">'+tr('menu.soldout')+'</span>';
+  if(q>0)return '<div class="step" role="group" aria-label="'+tr('a.qty',{n:nm})+'"><button data-act="dec" data-id="'+id+'" aria-label="'+tr('a.dec',{n:nm})+'">−</button><output>'+q+'</output><button data-act="inc" data-id="'+id+'" aria-label="'+tr('a.inc',{n:nm})+'">+</button></div>';
+  if(compact==='hero')return '<button class="btn lg hero-cta" data-act="inc" data-id="'+id+'" aria-label="'+tr('a.order',{n:nm})+'">'+ICON.plus+tr('hero.cta')+' · '+baht(m.price)+'</button>';
+  return compact?'<button class="add-mini" data-act="inc" data-id="'+id+'" aria-label="'+tr('a.add',{n:nm})+'">'+ICON.plus+'</button>'
+    :'<button class="btn primary sm" data-act="inc" data-id="'+id+'" aria-label="'+tr('a.add',{n:nm})+'">'+ICON.plus+tr('add')+'</button>';
 }
 function dishHtml(m){
   const off=m.available===false,nm=esc(m.name),ctl=ctlHtml(m,off);
@@ -962,8 +1200,8 @@ function renderMenu(){
   const g=$('#menu-grid');
   if(S.dbState==='none'){g.innerHTML='<p class="empty">ยังไม่ได้ตั้งค่า Supabase ใส่ url และ anonKey ในไฟล์ config.js</p>';return;}
   if(S.menu.length){g.innerHTML=S.menu.map(dishHtml).join('');return;}
-  if(S.fresh.menu){g.innerHTML='<p class="empty">ยังไม่มีเมนู ผู้ดูแลเพิ่มเมนูได้ที่ หลังบ้าน › เมนู</p>';return;}
-  g.innerHTML='<div class="skel" role="status" aria-label="กำลังโหลดเมนู"></div><div class="skel"></div><div class="skel"></div>';
+  if(S.fresh.menu){g.innerHTML='<p class="empty">'+tr('menu.none')+'</p>';return;}
+  g.innerHTML='<div class="skel" role="status" aria-label="'+tr('menu.loading')+'"></div><div class="skel"></div><div class="skel"></div>';
 }
 function cartLines(){
   const out=[];
@@ -975,22 +1213,22 @@ function renderCart(){
   const lines=cartLines(),count=lines.reduce((a,l)=>a+l.qty,0),total=lines.reduce((a,l)=>a+l.qty*num(l.m.price),0);
   const cb=$('#cartbar');
   if(S.last){const lo=S.orders.find(x=>x.id===S.last.id)||S.last;cb.hidden=S.cartOpen;$('#cb-main').textContent=lastLabel(lo);$('#cb-total').textContent=baht(lo.total);}
-  else{cb.hidden=S.cartOpen||count===0;$('#cb-main').textContent='ตะกร้า · '+count+' ชิ้น';$('#cb-total').textContent=baht(total);}
+  else{cb.hidden=S.cartOpen||count===0;$('#cb-main').textContent=tr('cart.bar',{n:count});$('#cb-total').textContent=baht(total);}
   $('#cart').classList.toggle('open',S.cartOpen);$('#scrim').hidden=!S.cartOpen;
   $('#cart-body').hidden=!!S.last;$('#cart-done').hidden=!S.last;
-  $('#cart-title').textContent=S.last?'ออเดอร์ของคุณ':'ตะกร้า';
+  $('#cart-title').textContent=S.last?tr('cart.yourOrder'):tr('cart.title');
   if(S.last){renderDone();return;}
   $('#cart-lines').innerHTML=lines.length?lines.map(l=>{
     const id=esc(l.m.id),nm=esc(l.m.name);
-    return '<div class="line"><div class="line-n">'+nm+(l.m.line?'<small>'+esc(l.m.line)+'</small>':'')+'</div><div class="step" role="group" aria-label="จำนวน '+nm+'"><button data-act="dec" data-id="'+id+'" aria-label="ลด '+nm+'">−</button><output>'+l.qty+'</output><button data-act="inc" data-id="'+id+'" aria-label="เพิ่ม '+nm+'">+</button></div><div class="line-p">'+baht(l.m.price)+' × '+l.qty+' = '+baht(l.qty*num(l.m.price))+'</div></div>';
-  }).join(''):'<p class="empty">ตะกร้ายังว่าง แตะ “เพิ่ม” ที่เมนูเพื่อเริ่มสั่ง</p>';
+    return '<div class="line"><div class="line-n">'+nm+(l.m.line?'<small>'+esc(l.m.line)+'</small>':'')+'</div><div class="step" role="group" aria-label="'+tr('a.qty',{n:nm})+'"><button data-act="dec" data-id="'+id+'" aria-label="'+tr('a.dec',{n:nm})+'">−</button><output>'+l.qty+'</output><button data-act="inc" data-id="'+id+'" aria-label="'+tr('a.inc',{n:nm})+'">+</button></div><div class="line-p">'+baht(l.m.price)+' × '+l.qty+' = '+baht(l.qty*num(l.m.price))+'</div></div>';
+  }).join(''):'<p class="empty">'+tr('cart.empty')+'</p>';
   $('#cart-total').textContent=baht(total);
   const b=$('#btn-order');
   const blocked=S.canWrite===false;
   const nameOk=!!$('#f-name').value.trim();
   b.disabled=!lines.length||S.placing||S.dbState!=='ok'||!S.loaded.orders||blocked||!nameOk;
-  b.textContent=S.placing?'กำลังส่งออเดอร์…':S.dbState==='none'?'ยังเชื่อมต่อระบบไม่ได้':'ยืนยันสั่งซื้อ · '+baht(total);
-  $('#order-hint').textContent=(lines.length&&!nameOk&&!blocked)?'ใส่ชื่อผู้สั่งก่อน แล้วจึงกดยืนยันสั่งซื้อ':blocked?'บัญชีนี้ดูได้อย่างเดียว ขอสิทธิ์ผู้ร่วมแก้ไขจากเจ้าของร้านเพื่อสั่งซื้อ':selectedPay()==='qr'?'หลังกดสั่งซื้อ จะแสดง QR ให้สแกนจ่ายตามยอดทันที':'จ่ายที่เคาน์เตอร์ตอนรับสินค้า';
+  b.textContent=S.placing?tr('order.sending'):S.dbState==='none'?tr('order.offline'):tr('order.btn')+' · '+baht(total);
+  $('#order-hint').textContent=(lines.length&&!nameOk&&!blocked)?tr('order.hint.name'):blocked?tr('order.hint.view'):selectedPay()==='qr'?tr('order.hint.qr'):tr('order.hint.counter');
 }
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function shopName(){return S.settings.name||'ซันโดะครีม';}
@@ -998,60 +1236,61 @@ function qrHtml(o){
   const id=S.settings.promptpay;let payload=id?promptPayPayload(id,o.total):null,demo=false;
   if(!payload){payload='SANDO DEMO ORDER '+q3(o.no)+' THB '+num(o.total);demo=true;}
   const svg=qrSvg(payload);
-  return '<div class="qr">'+(svg||'<p class="hint">สร้าง QR ไม่สำเร็จ แจ้งพนักงานเพื่อชำระเงิน</p>')+'</div>'+(demo?'<p class="note warn" style="margin:0">QR ตัวอย่าง ยังจ่ายเงินจริงไม่ได้ ผู้ดูแลต้องใส่เลขพร้อมเพย์ที่ หลังบ้าน › ตั้งค่า</p>':'');
+  return '<div class="qr">'+(svg||'<p class="hint">'+tr('qr.fail')+'</p>')+'</div>'+(demo?'<p class="note warn" style="margin:0">'+tr('qr.demo')+'</p>':'');
 }
 function payBlock(o){
   const amt='<p class="qr-amt">'+baht(o.total)+'</p>';
-  if(o.pay!=='qr')return '<div class="qrbox"><span class="pill st-unpaid">รอชำระที่เคาน์เตอร์</span>'+amt+'<p class="qr-note">แจ้งเลขคิว '+q3(o.no)+' ที่เคาน์เตอร์เพื่อชำระเงิน หน้านี้จะขึ้น “ชำระเงินสำเร็จ” ทันทีที่ร้านรับเงินแล้ว</p></div>';
-  if(o.payClaimed)return '<div class="verify" role="status"><span class="spin" aria-hidden="true"></span><div><b>ร้านกำลังตรวจสอบยอดเงิน</b><small>แจ้งโอนเมื่อ '+hhmm(num(o.claimedAt)||Date.now())+' · หน้านี้จะขึ้น “ชำระเงินสำเร็จ” ทันทีที่ผู้ดูแลยืนยันว่าเงินเข้าบัญชีแล้ว</small></div></div><div class="qrbox">'+amt+'<button class="link" data-act="unclaim">ยังไม่ได้โอน กลับไปที่ QR</button></div>';
+  if(o.pay!=='qr')return '<div class="qrbox"><span class="pill st-unpaid">'+tr('pay.wait.counter')+'</span>'+amt+'<p class="qr-note">'+tr('pay.note.counter',{q:q3(o.no)})+'</p></div>';
+  if(o.payClaimed)return '<div class="verify" role="status"><span class="spin" aria-hidden="true"></span><div><b>'+tr('verify.t')+'</b><small>'+tr('verify.p',{a:hhmm(num(o.claimedAt)||Date.now())})+'</small></div></div><div class="qrbox">'+amt+'<button class="link" data-act="unclaim">'+tr('verify.back')+'</button></div>';
   const left=expLeft(o);
-  if(left<=0)return '<div class="expired" role="status"><b>QR หมดเวลาแล้ว</b><small>อย่าสแกน QR เดิมซ้ำ ขอ QR ใหม่เพื่อชำระ หรือกด “โอนไปแล้ว” ถ้าชำระไปก่อนหมดเวลา</small></div>'+amt+
-    '<button class="btn primary lg" data-act="qr-renew">ขอ QR ใหม่ · ชำระภายใน 10 นาที</button><button class="btn lg" data-act="claim">โอนไปแล้ว แจ้งร้านตรวจยอด</button><button class="link" data-act="to-counter">เปลี่ยนไปจ่ายที่ร้าน</button>';
-  return '<div class="qrbox"><div class="timer'+(left<60000?' low':'')+'"><span>ชำระภายใน</span><b id="qr-count" aria-hidden="true">'+mmss(left)+'</b></div><div class="timebar"><i id="qr-bar" style="width:'+Math.min(100,left/QR_TTL*100).toFixed(1)+'%"></i></div>'+qrHtml(o)+amt+'<p class="qr-note">สแกนด้วยแอปธนาคาร โอนแล้วกดปุ่มด้านล่างเพื่อแจ้งร้านตรวจยอด</p></div>'+
-    '<button class="btn primary lg" data-act="claim">โอนเงินแล้ว แจ้งร้านตรวจยอด</button><button class="link" data-act="to-counter">เปลี่ยนไปจ่ายที่ร้าน</button>';
+  if(left<=0)return '<div class="expired" role="status"><b>'+tr('exp.t')+'</b><small>'+tr('exp.p')+'</small></div>'+amt+
+    '<button class="btn primary lg" data-act="qr-renew">'+tr('qr.renew')+'</button><button class="btn lg" data-act="claim">'+tr('qr.claim2')+'</button><button class="link" data-act="to-counter">'+tr('to.counter')+'</button>';
+  return '<div class="qrbox"><div class="timer'+(left<60000?' low':'')+'"><span>'+tr('qr.within')+'</span><b id="qr-count" aria-hidden="true">'+mmss(left)+'</b></div><div class="timebar"><i id="qr-bar" style="width:'+Math.min(100,left/QR_TTL*100).toFixed(1)+'%"></i></div>'+qrHtml(o)+amt+'<p class="qr-note">'+tr('qr.note')+'</p></div>'+
+    '<button class="btn primary lg" data-act="claim">'+tr('qr.claim')+'</button><button class="link" data-act="to-counter">'+tr('to.counter')+'</button>';
 }
 function stepsHtml(o){
   const cur={new:1,making:1,ready:2,done:4}[o.status];if(cur==null)return '';
-  const L=['ชำระเงินแล้ว','เตรียมสินค้า','พร้อมรับ','รับสินค้าแล้ว'];
-  return '<ol class="steps" aria-label="ความคืบหน้าของออเดอร์">'+L.map((t,i)=>'<li class="'+(i<cur?'on':i===cur?'now':'')+'"'+(i===cur?' aria-current="step"':'')+'>'+t+'</li>').join('')+'</ol>';
+  const L=[tr('steps.1'),tr('steps.2'),tr('steps.3'),tr('steps.4')];
+  return '<ol class="steps" aria-label="'+tr('steps.aria')+'">'+L.map((x,i)=>'<li class="'+(i<cur?'on':i===cur?'now':'')+'"'+(i===cur?' aria-current="step"':'')+'>'+x+'</li>').join('')+'</ol>';
 }
 function lastLabel(o){
-  if(o.status==='cancelled')return 'ออเดอร์ล่าสุด · ยกเลิกแล้ว';
-  if(o.status==='done')return 'รับสินค้าแล้ว · คิว '+q3(o.no);
-  if(o.paid)return 'ชำระสำเร็จ · รอรับสินค้า · คิว '+q3(o.no);
-  if(o.payClaimed)return 'รอตรวจยอดเงิน · คิว '+q3(o.no);
-  return 'ออเดอร์ล่าสุด · คิว '+q3(o.no)+(o.pay==='qr'?' · รอชำระ':' · ชำระที่ร้าน');
+  const q=q3(o.no);
+  if(o.status==='cancelled')return tr('last.cancelled');
+  if(o.status==='done')return tr('last.done',{q:q});
+  if(o.paid)return tr('last.paid',{q:q});
+  if(o.payClaimed)return tr('last.claimed',{q:q});
+  return o.pay==='qr'?tr('last.qr',{q:q}):tr('last.cnt',{q:q});
 }
 function prepMs(o){const s=num(o.startedAt),r=num(o.readyAt);return s&&r&&r>=s?r-s:0;}
 function findOrder(id){return S.orders.find(x=>x.id===id)||(S.last&&S.last.id===id?S.last:null);}
-function statusTxt(o){return o.status==='cancelled'?'ยกเลิก':o.paid?'ชำระแล้ว'+(o.paidAt?' '+hhmm(num(o.paidAt)):''):'ยังไม่ชำระ';}
+function statusTxt(o){return o.status==='cancelled'?tr('status.cancel'):o.paid?tr('status.paid')+(o.paidAt?' '+hhmm(num(o.paidAt)):''):tr('status.unpaid');}
 function receiptHtml(o){
   const paid=o.paid&&o.status!=='cancelled',pm=prepMs(o);
   const rows=(o.items||[]).map(i=>'<li><span>'+esc(i.name)+'<small>× '+num(i.qty)+' @ '+baht(i.price)+'</small></span><b>'+baht(num(i.qty)*num(i.price))+'</b></li>').join('');
   const kv=(k,v)=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>';
-  return '<section class="receipt" aria-label="ใบเสร็จ">'+(paid?'<p class="rc-stamp">ชำระแล้ว</p>':'')+
-    '<div class="rc-head"><b>'+esc(shopName())+'</b><small>'+(paid?'ใบเสร็จรับเงิน':o.status==='cancelled'?'ใบสั่งซื้อ (ยกเลิก)':'ใบสั่งซื้อ (ยังไม่ชำระ)')+'</small></div>'+
-    '<dl class="rc-meta">'+kv('เลขที่',receiptNo(o))+kv('คิว',q3(o.no))+kv('ลูกค้า',esc(custName(o)||'-'))+kv('สั่งเมื่อ',fullDT(num(o.createdAt)))+'</dl>'+
+  return '<section class="receipt" aria-label="'+tr('rc.title')+'">'+(paid?'<p class="rc-stamp">'+tr('rc.paid')+'</p>':'')+
+    '<div class="rc-head"><b>'+esc(shopName())+'</b><small>'+(paid?tr('rc.head.paid'):o.status==='cancelled'?tr('rc.head.x'):tr('rc.head.unpaid'))+'</small></div>'+
+    '<dl class="rc-meta">'+kv(tr('rc.no'),receiptNo(o))+kv(tr('rc.q'),q3(o.no))+kv(tr('rc.cust'),esc(custName(o)||'-'))+kv(tr('rc.at'),fullDT(num(o.createdAt)))+'</dl>'+
     '<ul class="rc-items">'+rows+'</ul>'+
-    '<div class="rc-total"><span>ยอดรวม</span><b>'+baht(o.total)+'</b></div>'+
-    '<dl class="rc-meta">'+kv('ชำระโดย',PAY[o.pay]||'ชำระที่ร้าน')+kv('สถานะ',statusTxt(o))+(pm?kv('เวลาทำ',durTxt(pm)):'')+(o.doneAt?kv('รับสินค้า',fullDT(num(o.doneAt))):'')+'</dl>'+
-    '<p class="rc-foot">ขอบคุณที่อุดหนุน</p></section>';
+    '<div class="rc-total"><span>'+tr('total')+'</span><b>'+baht(o.total)+'</b></div>'+
+    '<dl class="rc-meta">'+kv(tr('rc.by'),payTxt(o.pay))+kv(tr('rc.status'),statusTxt(o))+(pm?kv(tr('rc.prep'),durTxt(pm)):'')+(o.doneAt?kv(tr('rc.pick'),fullDT(num(o.doneAt))):'')+'</dl>'+
+    '<p class="rc-foot">'+tr('rc.thanks')+'</p></section>';
 }
 function renderDone(){
   const o=S.orders.find(x=>x.id===S.last.id)||S.last,st=ST[o.status]||ST.new,c=num(o.createdAt),s=num(o.startedAt),r=num(o.readyAt),d=num(o.doneAt);
   let body;
-  if(o.status==='cancelled')body='<p class="muted">ออเดอร์นี้ถูกยกเลิก</p>';
+  if(o.status==='cancelled')body='<p class="muted">'+tr('cancelled.msg')+'</p>';
   else if(o.paid){
-    if(S.unpaidSeen===o.id){S.unpaidSeen=null;toast('ชำระเงินสำเร็จแล้ว');}
+    if(S.unpaidSeen===o.id){S.unpaidSeen=null;toast(tr('paid.toast'));}
     const done=o.status==='done';
-    const msg={new:'ร้านรับออเดอร์แล้ว กำลังเตรียมสินค้าให้คุณ · รอคิวมาแล้ว '+clock(c),
-      making:'ร้านกำลังทำสินค้าของคุณ'+(s?' · เริ่มทำ '+hhmm(s)+' · ผ่านไป '+clock(s):''),
-      ready:'สินค้าพร้อมแล้ว มารับที่เคาน์เตอร์ได้เลย แจ้งเลขคิว '+q3(o.no)+(r?' · พร้อมเมื่อ '+hhmm(r)+(s?' (ทำ '+durTxt(r-s)+')':''):'')}[o.status]||'';
-    body='<div class="success" role="status"><span class="check">'+CHECK+'</span><div><b>'+(done?'รับสินค้าเรียบร้อย':'ชำระเงินสำเร็จ')+'</b><small>'+(done?'รับสินค้าเมื่อ '+(d?hhmm(d):'-')+(prepMs(o)?' · ใช้เวลาทำ '+durTxt(prepMs(o)):'')+' · ขอบคุณที่อุดหนุน':baht(o.total)+' · '+(PAY[o.pay]||'ชำระที่ร้าน'))+'</small></div></div>'+
-      (done?'':'<div class="waitbox"><b>รอรับสินค้า</b><p>'+msg+'</p><p class="hint">สถานะจะเปลี่ยนเป็น “รับสินค้าแล้ว” เมื่อผู้ดูแลกดยืนยันว่าส่งมอบให้คุณแล้ว</p></div>')+stepsHtml(o);
+    const msg={new:tr('msg.new',{c:clock(c)}),
+      making:tr('msg.making')+(s?tr('msg.making.x',{a:hhmm(s),c:clock(s)}):''),
+      ready:tr('msg.ready',{q:q3(o.no)})+(r?tr('msg.ready.x',{a:hhmm(r)})+(s?tr('msg.ready.d',{d:durTxt(r-s)}):''):'')}[o.status]||'';
+    body='<div class="success" role="status"><span class="check">'+CHECK+'</span><div><b>'+(done?tr('done.ok'):tr('paid.ok'))+'</b><small>'+(done?tr('done.sub',{t:(d?hhmm(d):'-'),dur:(prepMs(o)?tr('done.dur',{d:durTxt(prepMs(o))}):'')}):baht(o.total)+' · '+payTxt(o.pay))+'</small></div></div>'+
+      (done?'':'<div class="waitbox"><b>'+tr('wait.title')+'</b><p>'+msg+'</p><p class="hint">'+tr('wait.hint')+'</p></div>')+stepsHtml(o);
   }else{S.unpaidSeen=o.id;body=payBlock(o);}
   const nm=custName(o);
-  $('#cart-done').innerHTML='<div class="ticket"><div class="ticket-top"><small>คิวของคุณ</small><div class="q">'+q3(o.no)+'</div>'+(nm?'<p class="tk-name">คุณ'+esc(nm)+'</p>':'')+'<span class="pill '+st.c+'" style="margin-top:8px;background:var(--surface);">'+st.t+'</span></div><div class="ticket-bot">'+body+(canReceipt(o)?receiptHtml(o)+'<button class="btn lg" data-act="rc-save" data-id="'+esc(o.id)+'">บันทึกใบเสร็จเป็นรูป</button>':'<p class="hint rc-wait" role="note">ใบเสร็จจะออกหลังร้านยืนยันว่าได้รับเงินแล้ว</p>')+'<button class="btn primary lg" data-act="new-order">สั่งออเดอร์ใหม่</button></div></div>';
+  $('#cart-done').innerHTML='<div class="ticket"><div class="ticket-top"><small>'+tr('tk.queue')+'</small><div class="q">'+q3(o.no)+'</div>'+(nm?'<p class="tk-name">'+tr('tk.name',{n:esc(nm)})+'</p>':'')+'<span class="pill '+st.c+'" style="margin-top:8px;background:var(--surface);">'+tr('st.'+(ST[o.status]?o.status:'new'))+'</span></div><div class="ticket-bot">'+body+(canReceipt(o)?receiptHtml(o)+'<button class="btn lg" data-act="rc-save" data-id="'+esc(o.id)+'">'+tr('rc.save')+'</button>':'<p class="hint rc-wait" role="note">'+tr('rc.wait')+'</p>')+'<button class="btn primary lg" data-act="new-order">'+tr('new.order')+'</button></div></div>';
 }
 function hotItems(){
   const sold=S.popular||{};
@@ -1064,14 +1303,14 @@ function renderHot(){
   if(!list.length){sec.hidden=true;return;}
   sec.hidden=false;
   const h=list[0],m=h.m,ranked=h.sold>0;
-  $('#hot-sub').textContent=ranked?'ขายดีที่สุดในช่วง 30 วันที่ผ่านมา':'เมนูแนะนำจากร้าน';
-  $('#hot-hero').innerHTML='<article class="hot-hero"><div class="hot-art'+imgCls(m)+'"><span class="rank r1">'+'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.7 5.9 6.4.7-4.8 4.3 1.4 6.3L12 16.8 6.3 20l1.4-6.3L2.9 9.4l6.4-.7z"/></svg>'+(ranked?'ยอดฮิตอันดับ 1':'เมนูแนะนำ')+'</span>'+artHtml(m)+'</div><div class="hot-hero-body">'+
+  $('#hot-sub').textContent=ranked?tr('hot.sub.rank'):tr('hot.sub.rec');
+  $('#hot-hero').innerHTML='<article class="hot-hero"><div class="hot-art'+imgCls(m)+'"><span class="rank r1">'+'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.7 5.9 6.4.7-4.8 4.3 1.4 6.3L12 16.8 6.3 20l1.4-6.3L2.9 9.4l6.4-.7z"/></svg>'+(ranked?tr('hot.badge.rank'):tr('hot.badge.rec'))+'</span>'+artHtml(m)+'</div><div class="hot-hero-body">'+
     (m.line?'<p class="hot-line">'+esc(m.line)+'</p>':'')+'<h3 class="hot-name">'+esc(m.name)+'</h3>'+(m.desc?'<p class="hot-desc">'+esc(m.desc)+'</p>':'')+
-    '<div class="hot-stats">'+(ranked?'<span class="hstat"><b>'+h.sold+'</b><small>ชิ้นที่ขายใน 30 วัน</small></span>':'<span class="hstat"><b>ใหม่</b><small>เมนูแนะนำจากร้าน</small></span>')+'<span class="hstat"><b>'+baht(m.price)+'</b><small>ราคาต่อชิ้น</small></span></div>'+
+    '<div class="hot-stats">'+(ranked?'<span class="hstat"><b>'+h.sold+'</b><small>'+tr('hot.sold30')+'</small></span>':'<span class="hstat"><b>'+tr('hot.new')+'</b><small>'+tr('hot.sub.rec')+'</small></span>')+'<span class="hstat"><b>'+baht(m.price)+'</b><small>'+tr('hot.price')+'</small></span></div>'+
     '<div class="hot-cta">'+ctlHtml(m,false,'hero')+'</div></div></article>';
   const rest=list.slice(1),ol=$('#hot-list');
   ol.hidden=!rest.length;
-  ol.innerHTML=rest.map((x,i)=>{const r=x.sold>0,mm=x.m;return '<li class="hot-row"><span class="hot-no'+(r?' m'+(i+2):' plain')+'" aria-label="'+(r?'อันดับ '+(i+2):'เมนูแนะนำ')+'">'+(r?i+2:'•')+'</span><span class="hot-thumb'+imgCls(mm)+'">'+artHtml(mm)+'</span><span class="hot-t"><b>'+esc(mm.name)+'</b><small>'+(r?'ขายแล้ว '+x.sold+' ชิ้น · ':'')+baht(mm.price)+'</small></span>'+ctlHtml(mm,false,true)+'</li>';}).join('');
+  ol.innerHTML=rest.map((x,i)=>{const r=x.sold>0,mm=x.m;return '<li class="hot-row"><span class="hot-no'+(r?' m'+(i+2):' plain')+'" aria-label="'+(r?tr('hot.rankn',{n:i+2}):tr('hot.badge.rec'))+'">'+(r?i+2:'•')+'</span><span class="hot-thumb'+imgCls(mm)+'">'+artHtml(mm)+'</span><span class="hot-t"><b>'+esc(mm.name)+'</b><small>'+(r?tr('hot.soldn',{n:x.sold}):'')+baht(mm.price)+'</small></span>'+ctlHtml(mm,false,true)+'</li>';}).join('');
 }
 function renderPos(){renderHot();renderMenu();renderCart();}
 
@@ -1227,7 +1466,7 @@ function renderChrome(){
   $('#c-active').textContent=S.orders.filter(o=>['new','making','ready'].indexOf(o.status)>=0).length;
   const nt=$('#net-note');
   if(S.dbState==='none'){nt.hidden=false;nt.textContent='ยังเชื่อมต่อ Supabase ไม่ได้ ตรวจค่า url และ anonKey ในไฟล์ config.js';}
-  else if(S.slow){nt.hidden=false;nt.textContent='เชื่อมต่อระบบช้า ข้อมูลที่เห็นอาจยังไม่เป็นปัจจุบัน';}
+  else if(S.slow){nt.hidden=false;nt.textContent=tr('notice.slow');}
   else nt.hidden=true;
   const tg=S.settings.tagline||'แซนด์วิชครีมญี่ปุ่น';if($('#shop-tag').textContent!==tg)$('#shop-tag').textContent=tg;
   const sn=S.settings.name||'ซันโดะครีม';if($('#shop-name').textContent!==sn)$('#shop-name').textContent=sn;
@@ -1236,6 +1475,7 @@ let raf=0;
 function sched(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;renderAll();});}
 function renderAll(){
   renderChrome();
+  if(!$('#welcome').hidden)paintWelcome();
   if(S.view==='pos')renderPos();else renderAdmin();
 }
 
@@ -1287,7 +1527,7 @@ async function exportCsv(){
 
 /* ================= canvas drawing (PDF report, receipt image) ================= */
 const canvasBlob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
-const FT=(w,s,d)=>w+' '+s+'px '+(d?'Mitr,':'')+'"IBM Plex Sans Thai","Noto Sans Thai",sans-serif';
+const FT=(w,s,d)=>w+' '+s+'px '+(d?'Mitr,':'')+'"IBM Plex Sans Thai","Noto Sans Thai","Noto Sans SC","Noto Sans JP","PingFang SC","Hiragino Sans","Microsoft YaHei",sans-serif';
 const RC={ink:'#10281B',ink2:'#4B6556',line:'#D3E5DA',soft:'#E7F2EB',acc:'#1B7A4A',hdr:'#14593A',exp:'#D97706',bad:'#B3262B',warn:'#7A4E00',warnbg:'#FFEFC7'};
 async function fontsReady(){try{await Promise.all(['400','600','700'].map(w=>document.fonts.load(w+' 16px "IBM Plex Sans Thai"','กขค฿0')).concat([document.fonts.load('500 16px Mitr','กขค')]));}catch(e){}}
 function fitTxt(ctx,s,max){s=String(s);if(!(max>0)||ctx.measureText(s).width<=max)return s;const a=Array.from(s);while(a.length>1&&ctx.measureText(a.join('')+'…').width>max)a.pop();return a.join('')+'…';}
@@ -1408,7 +1648,7 @@ async function pdfFromCanvases(cs){
   push(x);push('trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
   return new Blob(parts,{type:'application/pdf'});
 }
-function saveErr(e,what){if(e&&e.code==='declined')return;toast(e&&e.code==='rate_limited'?'มีหน้าต่างบันทึกไฟล์เปิดอยู่ ลองอีกครั้ง':e&&e.code==='host_unavailable'?'แอปนี้บันทึกไฟล์ไม่ได้ เปิดในเบราว์เซอร์หรือคอมพิวเตอร์แทน':'บันทึก'+what+'ไม่สำเร็จ');}
+function saveErr(e,what){if(e&&e.code==='declined')return;toast(e&&e.code==='rate_limited'?tr('err.rate'):e&&e.code==='host_unavailable'?tr('err.host'):tr('err.save',{w:what}));}
 async function exportPdf(){
   if(!S.dl){toast('มุมมองนี้ดาวน์โหลดไฟล์ไม่ได้');return;}
   if(S.busy.has('pdf'))return;S.busy.add('pdf');
@@ -1423,28 +1663,28 @@ async function exportPdf(){
 async function receiptPng(o){
   await fontsReady();
   const W=380,SC=3,items=o.items||[],paid=o.paid&&o.status!=='cancelled',pm=prepMs(o);
-  const m1=[['เลขที่',receiptNo(o)],['คิว',q3(o.no)],['ลูกค้า',custName(o)||'-'],['สั่งเมื่อ',fullDT(num(o.createdAt))]];
-  const m2=[['ชำระโดย',PAY[o.pay]||'ชำระที่ร้าน'],['สถานะ',statusTxt(o)]];if(pm)m2.push(['เวลาทำ',durTxt(pm)]);if(o.doneAt)m2.push(['รับสินค้า',fullDT(num(o.doneAt))]);
+  const m1=[[tr('rc.no'),receiptNo(o)],[tr('rc.q'),q3(o.no)],[tr('rc.cust'),custName(o)||'-'],[tr('rc.at'),fullDT(num(o.createdAt))]];
+  const m2=[[tr('rc.by'),payTxt(o.pay)],[tr('rc.status'),statusTxt(o)]];if(pm)m2.push([tr('rc.prep'),durTxt(pm)]);if(o.doneAt)m2.push([tr('rc.pick'),fullDT(num(o.doneAt))]);
   const H=24+30+20+14+m1.length*20+14+items.length*38+14+36+14+m2.length*20+(paid?52:0)+14+50;
   const c=newCanvas(W,H,SC),P=painter(c.getContext('2d'));let y=24;
   const dash=()=>{y+=7;P.l(20,y,W-20,y,'#9FBFAC',[4,3]);y+=7;};
   P.t(shopName(),W/2,y+22,{s:20,w:500,d:1,c:RC.hdr,a:'center',max:W-40});y+=30;
-  P.t(paid?'ใบเสร็จรับเงิน':o.status==='cancelled'?'ใบสั่งซื้อ (ยกเลิก)':'ใบสั่งซื้อ (ยังไม่ชำระ)',W/2,y+14,{s:11,c:RC.ink2,a:'center'});y+=20;
+  P.t(paid?tr('rc.head.paid'):o.status==='cancelled'?tr('rc.head.x'):tr('rc.head.unpaid'),W/2,y+14,{s:11,c:RC.ink2,a:'center'});y+=20;
   const kv=m=>{P.t(m[0],20,y+14,{s:10.5,c:RC.ink2});P.t(m[1],W-20,y+14,{s:10.5,w:600,a:'right',max:W-110});y+=20;};
   dash();m1.forEach(kv);
   dash();items.forEach(i=>{P.t(i.name,20,y+15,{s:11.5,w:600,max:W-130});P.t(baht(num(i.qty)*num(i.price)),W-20,y+15,{s:11.5,w:600,a:'right'});P.t('× '+num(i.qty)+' @ '+baht(i.price),20,y+31,{s:9.5,c:RC.ink2});y+=38;});
-  dash();P.t('ยอดรวม',20,y+24,{s:13,w:600});P.t(baht(o.total),W-20,y+26,{s:21,w:700,a:'right'});y+=36;
+  dash();P.t(tr('total'),20,y+24,{s:13,w:600});P.t(baht(o.total),W-20,y+26,{s:21,w:700,a:'right'});y+=36;
   dash();m2.forEach(kv);
-  if(paid){y+=12;const ctx=P.ctx;ctx.save();ctx.translate(W/2,y+18);ctx.rotate(-0.06);ctx.strokeStyle=RC.acc;ctx.lineWidth=2;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-58,-16,116,32,8);else ctx.rect(-58,-16,116,32);ctx.stroke();P.t('ชำระแล้ว',0,6,{s:15,w:700,c:RC.acc,a:'center'});ctx.restore();y+=40;}
-  dash();P.t('ขอบคุณที่อุดหนุน',W/2,y+16,{s:11,c:RC.ink2,a:'center'});P.t('ออกเมื่อ '+fullDT(Date.now()),W/2,y+32,{s:9,c:RC.ink2,a:'center'});
+  if(paid){y+=12;const ctx=P.ctx;ctx.save();ctx.translate(W/2,y+18);ctx.rotate(-0.06);ctx.strokeStyle=RC.acc;ctx.lineWidth=2;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-58,-16,116,32,8);else ctx.rect(-58,-16,116,32);ctx.stroke();P.t(tr('rc.paid'),0,6,{s:15,w:700,c:RC.acc,a:'center'});ctx.restore();y+=40;}
+  dash();P.t(tr('rc.thanks'),W/2,y+16,{s:11,c:RC.ink2,a:'center'});P.t(tr('rc.issued',{t:fullDT(Date.now())}),W/2,y+32,{s:9,c:RC.ink2,a:'center'});
   return canvasBlob(c,'image/png');
 }
 async function saveReceipt(id){
   const o=findOrder(id);if(!canReceipt(o))return;
-  if(!S.dl){toast('มุมมองนี้บันทึกไฟล์ไม่ได้');return;}
+  if(!S.dl){toast(tr('toast.nosave'));return;}
   if(S.busy.has('rc'))return;S.busy.add('rc');
-  try{const blob=await receiptPng(o);await S.dl.save({filename:'receipt-'+receiptNo(o)+'.png',data:blob});toast('บันทึกใบเสร็จแล้ว');}
-  catch(e){saveErr(e,'ใบเสร็จ');}
+  try{const blob=await receiptPng(o);await S.dl.save({filename:'receipt-'+receiptNo(o)+'.png',data:blob});toast(tr('toast.saved'));}
+  catch(e){saveErr(e,tr('rc.word'));}
   finally{S.busy.delete('rc');}
 }
 function openReceipt(id){
@@ -1582,6 +1822,13 @@ document.addEventListener('click',ev=>{
     case 'close-day':guarded('close',closeDay);break;
     case 'close-undo':if(arm('cl-undo:'+S.cdate))guarded('cl-undo',undoClose);else renderSummary();break;
     case 'cl-pick':S.cdate=k;renderSummary();break;
+    case 'lang-open':toggleLangMenu();break;
+    case 'lang':setLang(k);break;
+    case 'w-start':welcomeStart();break;
+    case 'tour':startTour();break;
+    case 'tour-next':tourGo(1);break;
+    case 'tour-prev':tourGo(-1);break;
+    case 'tour-skip':endTour();break;
     case 'toggle-table':S.tableView=!S.tableView;renderSummary();break;
     case 'export':exportCsv();break;
     case 'exp-del':if(arm('exp:'+id))guarded('x:'+id,()=>deleteExpense(id));else renderSummary();break;
@@ -1669,7 +1916,7 @@ async function restoreLast(){
 async function placeOrder(){
   if(S.placing||!sb)return;
   const lines=cartLines();if(!lines.length)return;
-  const nm=$('#f-name').value.trim();if(!nm){toast('ใส่ชื่อผู้สั่งก่อนสั่งซื้อ');$('#f-name').focus();return;}
+  const nm=$('#f-name').value.trim();if(!nm){toast(tr('toast.name'));$('#f-name').focus();return;}
   S.placing=true;renderCart();
   try{
     const d=ok(await sb.rpc('place_order',{p_name:nm.slice(0,30),p_pay:selectedPay(),p_items:lines.map(l=>({id:l.m.id,qty:l.qty}))}));
@@ -1788,15 +2035,134 @@ async function init(){
   setInterval(()=>{if(!document.hidden&&S.canAdmin)loadOrders().catch(()=>{});},20000);
   setInterval(()=>{if(!document.hidden)loadPopular();},60000);
 }
+/* ================= ภาษา UI · หน้าต้อนรับ · บทสอน ================= */
+const LANGS=[['th','ไทย'],['en','English'],['zh','中文'],['ja','日本語']];
+function starPts(cx,cy,r,rot){const p=[];for(let i=0;i<10;i++){const a=rot+i*Math.PI/5,rr=i%2?r*0.382:r;p.push((cx+rr*Math.sin(a)).toFixed(2)+','+(cy-rr*Math.cos(a)).toFixed(2));}return p.join(' ');}
+function flagSvg(c){
+  const h='<svg class="flag-svg" viewBox="0 0 30 20" aria-hidden="true" focusable="false">';
+  if(c==='th')return h+'<rect width="30" height="20" fill="#A51931"/><rect y="3.33" width="30" height="13.34" fill="#F4F5F8"/><rect y="6.67" width="30" height="6.66" fill="#2D2A4A"/></svg>';
+  if(c==='en')return h+'<rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#FFFFFF" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#C8102E" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#FFFFFF" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#C8102E" stroke-width="3.4"/></svg>';
+  if(c==='zh'){const sm=[[10,2],[12,4],[12,7],[10,9]].map(q=>'<polygon fill="#FFDE00" points="'+starPts(q[0],q[1],1,Math.atan2(q[0]-5,-(q[1]-5)))+'"/>').join('');return h+'<rect width="30" height="20" fill="#DE2910"/><polygon fill="#FFDE00" points="'+starPts(5,5,3,0)+'"/>'+sm+'</svg>';}
+  return h+'<rect width="30" height="20" fill="#FFFFFF"/><circle cx="15" cy="10" r="6" fill="#BC002D"/></svg>';
+}
+function buildLangUI(){
+  $('#w-flags').innerHTML=LANGS.map(l=>'<button type="button" class="w-flag" data-act="lang" data-k="'+l[0]+'" aria-pressed="false">'+flagSvg(l[0])+'<span>'+l[1]+'</span></button>').join('');
+  $('#lang-menu').innerHTML=LANGS.map(l=>'<button type="button" role="menuitemradio" data-act="lang" data-k="'+l[0]+'" aria-checked="false">'+flagSvg(l[0])+'<span>'+l[1]+'</span></button>').join('');
+}
+function applyStatic(){
+  document.documentElement.lang=LANG;
+  document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=tr(e.getAttribute('data-i'));});
+  document.querySelectorAll('[data-i-ph]').forEach(e=>{e.setAttribute('placeholder',tr(e.getAttribute('data-i-ph')));});
+  document.querySelectorAll('[data-i-al]').forEach(e=>{e.setAttribute('aria-label',tr(e.getAttribute('data-i-al')));});
+}
+function paintLangUI(){
+  const lb=$('#lang-btn');lb.innerHTML=flagSvg(LANG);lb.setAttribute('aria-label',tr('h.lang'));lb.title=tr('h.lang');
+  const hb=$('#help-btn');hb.setAttribute('aria-label',tr('h.help'));hb.title=tr('h.help');
+  document.querySelectorAll('#w-flags .w-flag').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===LANG)));
+  document.querySelectorAll('#lang-menu button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.k===LANG)));
+  paintWelcome();
+}
+function paintWelcome(){
+  $('#w-name').textContent=shopName();
+  $('#w-tag').textContent=S.settings.tagline||'แซนด์วิชครีมญี่ปุ่น';
+  $('#w-lang-l').textContent=tr('w.lang');
+  $('#w-start').textContent=tr('w.tap');
+  if(!$('#w-logo').firstChild)$('#w-logo').innerHTML=artSvg('plain');
+}
+function closeLangMenu(){const m=$('#lang-menu');if(m.hidden)return;m.hidden=true;$('#lang-btn').setAttribute('aria-expanded','false');}
+function toggleLangMenu(){const m=$('#lang-menu');m.hidden=!m.hidden;$('#lang-btn').setAttribute('aria-expanded',String(!m.hidden));}
+function setLang(l){
+  if(!I18N[l])return;
+  LANG=l;LS.set('ks_lang',l);
+  applyStatic();paintTheme();paintLangUI();closeLangMenu();renderAll();
+  if(!$('#tour').hidden)renderTour();
+}
+function showWelcome(){paintWelcome();$('#welcome').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>{const b=$('#w-start');if(b&&!$('#welcome').hidden)b.focus();},60);}
+function welcomeStart(){
+  $('#welcome').hidden=true;document.body.style.overflow='';
+  try{sessionStorage.setItem('ks_w','1');}catch(e){}
+  window.scrollTo(0,0);
+  if(LS.get('ks_tour')!=='1')startTour();
+}
+/* ----- บทสอนทีละขั้น ----- */
+function tourVis(sel){
+  const e=document.querySelector(sel);if(!e||e.closest('[hidden]'))return false;
+  const r=e.getBoundingClientRect();if(r.width<4||r.height<4)return false;
+  if(e.closest('#cart')&&r.top>innerHeight-60)return false;
+  return true;
+}
+function tourFirst(sels){for(const q of sels.split(',')){const sel=q.trim();if(tourVis(sel))return sel;}return null;}
+const TOUR=[
+  ()=>tourVis('#hot-sec')?'#hot-sec':(tourVis('#menu-grid')?'#menu-grid':null),
+  ()=>tourFirst('.hot-cta .btn,.dish .btn,.dish .add-mini,.hot-row .add-mini'),
+  ()=>tourVis('#cartbar')?'#cartbar':(tourVis('#cart')?'#cart':null),
+  ()=>tourVis('#f-name')?'#f-name':null,
+  ()=>tourVis('#pay')?'#pay':null,
+  ()=>null
+];
+let tourI=0;
+async function startTour(){
+  closeLangMenu();
+  for(let i=0;i<12&&!S.fresh.menu&&S.dbState==='pending';i++)await new Promise(r=>setTimeout(r,200));
+  tourI=0;$('#tour').hidden=false;document.body.style.overflow='hidden';renderTour();
+}
+function endTour(){$('#tour').hidden=true;$('#tour-hole').hidden=true;document.body.style.overflow='';LS.set('ks_tour','1');}
+function tourGo(d){
+  const n=TOUR.length;
+  if(d>0&&tourI>=n-1){endTour();return;}
+  tourI=Math.max(0,Math.min(n-1,tourI+d));renderTour();
+}
+function renderTour(){
+  const n=TOUR.length,i=tourI,sel=TOUR[i](),el=sel?document.querySelector(sel):null;
+  $('#tour-step').textContent=tr('tour.step',{i:i+1,n:n});
+  $('#tour-skip').textContent=tr('tour.skip');
+  $('#tour-dots').innerHTML=TOUR.map((_,j)=>'<i class="'+(j===i?'on':'')+'"></i>').join('');
+  $('#tour-t').textContent=tr('tour.'+(i+1)+'.t');$('#tour-p').textContent=tr('tour.'+(i+1)+'.p');
+  $('#tour-prev').textContent=tr('tour.prev');$('#tour-prev').hidden=i===0;
+  $('#tour-next').textContent=i===n-1?tr('tour.done'):tr('tour.next');
+  const hole=$('#tour-hole'),card=$('#tour-card'),root=$('#tour');
+  const top='calc(14px + env(safe-area-inset-top,0px))',bot='calc(14px + env(safe-area-inset-bottom,0px))';
+  card.style.top=card.style.bottom='auto';card.style.transform='translateX(-50%)';
+  if(!el){
+    hole.hidden=true;root.classList.add('dim');
+    card.style.top='50%';card.style.transform='translate(-50%,-50%)';
+  }else{
+    root.classList.remove('dim');
+    el.scrollIntoView({block:'center',inline:'nearest'});
+    requestAnimationFrame(()=>{
+      const r=el.getBoundingClientRect(),pad=8;
+      const L=Math.max(4,r.left-pad),T=Math.max(4,r.top-pad),W=Math.min(innerWidth-8,r.width+pad*2),H=Math.min(innerHeight-8,r.height+pad*2);
+      Object.assign(hole.style,{left:L+'px',top:T+'px',width:Math.min(W,innerWidth-L-4)+'px',height:Math.min(H,innerHeight-T-4)+'px'});
+      hole.hidden=false;
+      if(r.top+r.height/2<innerHeight/2){card.style.bottom=bot;}else{card.style.top=top;}
+    });
+  }
+  setTimeout(()=>{const b=$('#tour-next');if(!$('#tour').hidden)b.focus();},30);
+}
+document.addEventListener('keydown',ev=>{
+  if($('#tour').hidden)return;
+  if(ev.key==='Escape'){ev.preventDefault();endTour();}
+  else if(ev.key==='ArrowRight'){tourGo(1);}
+  else if(ev.key==='ArrowLeft'){tourGo(-1);}
+});
+window.addEventListener('resize',()=>{if(!$('#tour').hidden)renderTour();});
+document.addEventListener('click',ev=>{if(!ev.target.closest('#lang-menu,#lang-btn'))closeLangMenu();});
+function initI18n(){
+  buildLangUI();applyStatic();paintLangUI();
+  let seen=false;try{seen=sessionStorage.getItem('ks_w')==='1';}catch(e){}
+  if(location.hash!=='#admin'&&!seen)showWelcome();
+}
 /* ซ่อนหลังบ้านจากลูกค้า: แท็บสลับโหมดและหน้าหลังบ้านจะโผล่เฉพาะเมื่อเปิดลิงก์ที่ลงท้ายด้วย #admin */
 function syncAdminGate(){
   const on=location.hash==='#admin';
   $('.switch').style.display=on?'':'none';
+  if(on){$('#welcome').hidden=true;$('#tour').hidden=true;document.body.style.overflow='';}
   if(on&&S.view!=='admin')setView('admin');
   else if(!on&&S.view==='admin')setView('pos');
 }
 window.addEventListener('hashchange',syncAdminGate);
 syncAdminGate();
+initI18n();
 init();
 })();
 </script>
