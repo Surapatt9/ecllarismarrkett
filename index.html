@@ -366,6 +366,18 @@ input::placeholder{color:var(--ink-2);opacity:.7}
 .cartbar-btn span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 
 
+/* ---------- ปิดยอดประจำวัน ---------- */
+.cl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.cl-wide{grid-column:1 / -1}
+.cl-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.cl-stat{background:var(--surface-2);border-radius:12px;padding:10px 12px;display:grid;gap:2px;min-width:0}
+.cl-stat small{color:var(--ink-2)}
+.cl-stat b{font-variant-numeric:tabular-nums;font-size:1.05rem;overflow-wrap:anywhere}
+.cl-msg{display:grid;gap:8px}
+.cl-msg p{margin:0}
+.cl-meta{font-size:.82rem;color:var(--ink-2)}
+.cl-hist h4{margin:4px 0 0;font:600 .9rem var(--font);color:var(--ink-2)}
+.cl-hist .link{font-weight:600}
 /* ---------- theme button, photos, receipt, timing ---------- */
 .theme-btn{flex:none;width:38px;height:38px;border-radius:10px;border:0;background:rgb(255 255 255 / .14);color:var(--hdr-ink);display:grid;place-items:center}
 .theme-btn svg{width:20px;height:20px}
@@ -551,6 +563,18 @@ input::placeholder{color:var(--ink-2);opacity:.7}
         </div>
         <div id="demo-banner"></div>
         <div id="sum-hero"></div>
+        <section class="card closing" id="close-card" aria-labelledby="cl-h">
+          <div class="card-h"><h3 id="cl-h">ปิดยอดประจำวัน</h3><span id="cl-badge"></span></div>
+          <div class="cl-grid">
+            <div class="field"><label for="c-date">วันที่ปิดยอด</label><input id="c-date" type="date"></div>
+            <div class="field"><label for="c-cash">เงินสดที่นับได้ (บาท)</label><input id="c-cash" type="number" inputmode="decimal" min="0" step="0.01" placeholder="ไม่ใส่ก็ได้"></div>
+            <div class="field cl-wide"><label for="c-note">หมายเหตุ</label><input id="c-note" maxlength="200" placeholder="เช่น ทอนเงินผิด 5 บาท"></div>
+          </div>
+          <div id="cl-stats" class="cl-stats"></div>
+          <div id="cl-msg" class="cl-msg"></div>
+          <div class="row-btns"><button class="btn primary" type="button" data-act="close-day" id="cl-btn">ปิดยอด</button><button class="btn danger" type="button" data-act="close-undo" id="cl-undo" hidden>ยกเลิกการปิดยอด</button></div>
+          <div id="cl-list"></div>
+        </section>
         <div class="grid-cards">
           <section class="card wide">
             <div class="card-h"><h3 id="ch-title">รายรับและรายจ่ายรายวัน</h3><div class="legend" id="ch-legend"></div><button class="link" data-act="toggle-table" id="btn-table">ดูเป็นตาราง</button></div>
@@ -784,7 +808,7 @@ const S={db:null,dbState:'pending',canAdmin:null,canWrite:null,dl:null,
   view:'pos',tab:'orders',menu:[],orders:[],expenses:[],settings:{},
   loaded:{menu:false,orders:false,expenses:false,settings:false},fresh:{menu:false,orders:false,expenses:false,settings:false},
   cart:{},cartOpen:false,last:null,placing:false,ordFilter:'active',range:'7',tableView:false,
-  popular:{},session:null,armed:null,editId:null,assets:null,mimg:{mode:'keep'},rcId:null,tk:0,restored:false,unpaidSeen:null,busy:new Set(),slow:false,dirty:{name:false,pp:false,tag:false}};
+  popular:{},closings:[],cdate:dayKey(Date.now()),clKey:'',session:null,armed:null,editId:null,assets:null,mimg:{mode:'keep'},rcId:null,tk:0,restored:false,unpaidSeen:null,busy:new Set(),slow:false,dirty:{name:false,pp:false,tag:false}};
 
 /* ================= toast ================= */
 let toastT=0;
@@ -1091,7 +1115,56 @@ function renderOrders(){
   list=list.slice(0,f==='active'?200:60);
   $('#ord-list').innerHTML=list.length?list.map(orderCard).join(''):'<p class="empty" style="grid-column:1/-1">'+(f==='active'?(S.fresh.orders?'ยังไม่มีออเดอร์ที่ต้องทำ ออเดอร์ใหม่จากหน้าร้านจะขึ้นที่นี่ทันที':'กำลังโหลดออเดอร์…'):'ไม่มีรายการในหมวดนี้')+'</p>';
 }
+/* ================= ปิดยอดประจำวัน ================= */
+function dayFigures(k){
+  let income=0,cnt=0,qr=0,paidN=0,open=0,openAmt=0,expense=0;
+  for(const o of S.orders){
+    if(o.status==='cancelled')continue;
+    if(o.paid){if(dayKey(num(o.paidAt)||num(o.createdAt))===k){const t=num(o.total);income+=t;paidN++;if(o.pay==='qr')qr+=t;else cnt+=t;}}
+    else if(dayKey(num(o.createdAt))===k){open++;openAmt+=num(o.total);}
+  }
+  for(const e of S.expenses)if(e.date===k)expense+=num(e.amount);
+  return {income:income,cnt:cnt,qr:qr,paidN:paidN,open:open,openAmt:openAmt,expense:expense,net:income-expense};
+}
+function renderClosing(){
+  const k=S.cdate,f=dayFigures(k),c=S.closings.find(x=>x.date===k),today=dayKey(Date.now());
+  const dEl=$('#c-date');if(dEl.value!==k)dEl.value=k;dEl.max=today;
+  const key=k+'|'+(c?c.closedAt:'-');
+  if(S.clKey!==key){S.clKey=key;$('#c-cash').value=c&&c.cash!=null?c.cash:'';$('#c-note').value=c?c.note:'';}
+  const b=c?{income:c.income,cnt:c.cnt,qr:c.qr,paidN:c.paidN,expense:c.expense,net:c.net}:f;
+  const st=(l,v)=>'<div class="cl-stat"><small>'+l+'</small><b>'+v+'</b></div>';
+  $('#cl-stats').innerHTML=st('รายรับรวม',baht(b.income))+st('เงินสดหน้าร้าน',baht(b.cnt))+st('โอน QR',baht(b.qr))+st('รายจ่าย',baht(b.expense))+st('กำไรสุทธิ',(b.net<0?'−':'')+baht(Math.abs(b.net)))+st('ออเดอร์ที่ชำระ',num(b.paidN)+' ออเดอร์');
+  const msgs=[];
+  if(!c&&f.open>0)msgs.push('<p class="note warn" role="status">มี '+f.open+' ออเดอร์ ('+baht(f.openAmt)+') ที่ยังไม่ชำระ ยอดนี้ไม่รวมในรายรับ ตรวจให้เรียบร้อยก่อนปิดยอด</p>');
+  if(c&&(Math.abs(f.income-c.income)>0.005||Math.abs(f.expense-c.expense)>0.005||f.paidN!==c.paidN))msgs.push('<p class="note warn" role="status">หลังปิดยอดมีรายการเปลี่ยน ตอนนี้รายรับ '+baht(f.income)+' รายจ่าย '+baht(f.expense)+' กด “ปิดยอดใหม่” เพื่ออัปเดตยอดที่บันทึกไว้</p>');
+  const cv=$('#c-cash').value.trim();
+  if(cv!==''){const d=num(cv)-b.cnt,ad=Math.abs(d);msgs.push('<p class="note'+(ad<0.005?'':' warn')+'" role="status">เงินสดที่นับได้ '+baht(num(cv))+' เทียบกับรายรับเงินสดหน้าร้าน '+baht(b.cnt)+' : '+(ad<0.005?'ตรงกัน':d>0?'เกิน '+baht(ad):'ขาด '+baht(ad))+' (ยังไม่หักรายจ่ายที่จ่ายจากลิ้นชัก)</p>');}
+  if(c)msgs.push('<p class="cl-meta">ปิดยอดเมื่อ '+esc(fullDT(c.closedAt))+(c.by?' โดย '+esc(c.by):'')+'</p>');
+  $('#cl-msg').innerHTML=msgs.join('');
+  $('#cl-badge').innerHTML=c?'<span class="pill st-paid">ปิดยอดแล้ว</span>':'<span class="pill st-new">ยังไม่ปิดยอด</span>';
+  const btn=$('#cl-btn');
+  btn.textContent=c?'ปิดยอดใหม่ (อัปเดต)':(S.armed==='close:'+k?'แตะอีกครั้งเพื่อปิดยอดทั้งที่มีออเดอร์ค้าง':'ปิดยอด '+dayLabel(k));
+  const u=$('#cl-undo');u.hidden=!c;u.textContent=S.armed==='cl-undo:'+k?'แตะอีกครั้งเพื่อยกเลิกการปิดยอด':'ยกเลิกการปิดยอด';
+  const hist=S.closings.slice(0,10);
+  $('#cl-list').innerHTML=hist.length?'<div class="cl-hist"><h4>ปิดยอดย้อนหลัง</h4><div class="tblwrap"><table class="tbl"><thead><tr><th>วันที่</th><th>รายรับ</th><th>รายจ่าย</th><th>สุทธิ</th><th>เงินสดเกิน/ขาด</th></tr></thead><tbody>'+hist.map(x=>{
+    const dif=x.cash==null?'-':(()=>{const d=x.cash-x.cnt;return Math.abs(d)<0.005?'ตรง':(d>0?'+':'−')+baht(Math.abs(d));})();
+    return '<tr><td><button class="link" data-act="cl-pick" data-k="'+esc(x.date)+'">'+esc(dayLabel(x.date))+'</button></td><td>'+baht(x.income)+'</td><td>'+baht(x.expense)+'</td><td>'+(x.net<0?'−':'')+baht(Math.abs(x.net))+'</td><td>'+dif+'</td></tr>';
+  }).join('')+'</tbody></table></div></div>':'';
+}
+async function closeDay(){
+  const k=S.cdate,f=dayFigures(k),c=S.closings.find(x=>x.date===k);
+  if(!c&&f.open>0&&!arm('close:'+k))return;
+  const cv=$('#c-cash').value.trim();
+  const r=await sb.rpc('close_day',{p_date:k,p_cash:cv===''?null:num(cv),p_note:$('#c-note').value.trim()||null});
+  if(r.error)throw r.error;
+  await loadClosings();toast('ปิดยอดวันที่ '+dayLabel(k)+' แล้ว');
+}
+async function undoClose(){
+  const k=S.cdate;ok(await sb.from('day_closings').delete().eq('biz_date',k));
+  await loadClosings();toast('ยกเลิกการปิดยอดแล้ว');
+}
 function renderSummary(){
+  renderClosing();
   const sm=summarize(S.orders,S.expenses,S.range,Date.now());
   $('#range-chips').innerHTML=RANGES.map(r=>'<button class="chip" data-act="range" data-k="'+r[0]+'" aria-pressed="'+(S.range===r[0])+'">'+r[1]+'</button>').join('');
   const demoN=S.orders.filter(o=>o.demo).length+S.expenses.filter(e=>e.demo).length;
@@ -1506,6 +1579,9 @@ document.addEventListener('click',ev=>{
     case 'o-paid':patchOrder(id,{paid:true,paidAt:Date.now()});break;
     case 'o-cancel':if(arm('cancel:'+id))patchOrder(id,{status:'cancelled',cancelledAt:Date.now()});else renderOrders();break;
     case 'range':S.range=k;renderSummary();break;
+    case 'close-day':guarded('close',closeDay);break;
+    case 'close-undo':if(arm('cl-undo:'+S.cdate))guarded('cl-undo',undoClose);else renderSummary();break;
+    case 'cl-pick':S.cdate=k;renderSummary();break;
     case 'toggle-table':S.tableView=!S.tableView;renderSummary();break;
     case 'export':exportCsv();break;
     case 'exp-del':if(arm('exp:'+id))guarded('x:'+id,()=>deleteExpense(id));else renderSummary();break;
@@ -1524,6 +1600,8 @@ $('#mf-file').addEventListener('change',async ev=>{const f=ev.target.files&&ev.t
   openCrop(URL.createObjectURL(f),true);});
 paintTheme();
 $('#exp-form').addEventListener('submit',saveExpense);
+$('#c-date').addEventListener('change',()=>{const v=$('#c-date').value;S.cdate=v&&v<=dayKey(Date.now())?v:dayKey(Date.now());renderClosing();});
+$('#c-cash').addEventListener('input',renderClosing);
 $('#menu-form').addEventListener('submit',ev=>{ev.preventDefault();saveMenu();});
 $('#set-form').addEventListener('submit',saveSettings);
 $('#login-form').addEventListener('submit',login);
@@ -1569,6 +1647,8 @@ async function loadMenu(){S.menu=ok(await sb.from('menu').select('*').order('sor
 async function loadSettings(){const d=ok(await sb.from('settings').select('*').eq('id',1).maybeSingle());S.settings=d?{name:d.name,tagline:d.tagline,promptpay:d.promptpay}:{};S.loaded.settings=S.fresh.settings=true;sched();}
 async function loadPopular(){const r=await sb.rpc('popular_menu',{p_days:30});if(r.error)return;const m={};(r.data||[]).forEach(x=>{m[x.menu_id]=num(x.sold);});S.popular=m;sched();}
 async function loadOrders(){if(!S.canAdmin)return;S.orders=ok(await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(1000)).map(mapOrder);S.loaded.orders=S.fresh.orders=true;sched();}
+function mapClosing(r){return {date:r.biz_date,income:num(r.income),cnt:num(r.income_counter),qr:num(r.income_qr),expense:num(r.expense),net:num(r.net),paidN:num(r.orders_paid),open:num(r.orders_open),cash:r.cash_counted==null?null:num(r.cash_counted),note:r.note||'',by:r.closed_by_email||'',closedAt:tms(r.closed_at)};}
+async function loadClosings(){if(!S.canAdmin)return;S.closings=ok(await sb.from('day_closings').select('*').order('biz_date',{ascending:false}).limit(60)).map(mapClosing);sched();}
 async function loadExpenses(){if(!S.canAdmin)return;S.expenses=ok(await sb.from('expenses').select('*').order('date',{ascending:false}).order('created_at',{ascending:false}).limit(1000)).map(mapExp);S.loaded.expenses=S.fresh.expenses=true;sched();}
 const downloader={save:async r=>{const blob=r.data instanceof Blob?r.data:new Blob([r.data],{type:/\.csv$/i.test(r.filename)?'text/csv;charset=utf-8':'application/octet-stream'});
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=r.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return {status:'saved'};}};
@@ -1676,8 +1756,8 @@ async function refreshRole(){
   const s=await sb.auth.getSession();S.session=s.data&&s.data.session||null;
   if(S.session){const r=await sb.rpc('is_admin');S.canAdmin=!!r.data;}else S.canAdmin=false;
   S.assets=S.canAdmin?true:null;
-  if(S.canAdmin){try{await Promise.all([loadOrders(),loadExpenses()]);}catch(e){S.slow=true;}subscribeAdmin();}
-  else{S.orders=[];S.expenses=[];S.loaded.orders=true;unsubscribeAdmin();}
+  if(S.canAdmin){try{await Promise.all([loadOrders(),loadExpenses(),loadClosings()]);}catch(e){S.slow=true;}subscribeAdmin();}
+  else{S.orders=[];S.expenses=[];S.closings=[];S.loaded.orders=true;unsubscribeAdmin();}
   sched();
 }
 async function login(ev){

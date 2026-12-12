@@ -281,3 +281,72 @@ update storage.buckets
    set file_size_limit = 5242880,
        allowed_mime_types = array['image/jpeg','image/png','image/webp']
  where id = 'menu-images';
+
+-- =====================================================================
+-- ปิดยอดประจำวัน (บันทึกสรุปยอดของวัน ไม่ลบหรือแก้ออเดอร์) รันซ้ำได้
+-- =====================================================================
+create table if not exists public.day_closings (
+  biz_date       date primary key,
+  income         numeric(12,2) not null default 0,
+  income_counter numeric(12,2) not null default 0,
+  income_qr      numeric(12,2) not null default 0,
+  expense        numeric(12,2) not null default 0,
+  net            numeric(12,2) not null default 0,
+  orders_paid    int not null default 0,
+  orders_open    int not null default 0,
+  cash_counted   numeric(12,2),
+  note           text check (note is null or char_length(note) <= 200),
+  closed_by      uuid,
+  closed_by_email text,
+  closed_at      timestamptz not null default now()
+);
+alter table public.day_closings enable row level security;
+drop policy if exists "closings admin all" on public.day_closings;
+create policy "closings admin all" on public.day_closings for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+revoke all on public.day_closings from anon;
+revoke truncate, references, trigger on public.day_closings from authenticated;
+
+create or replace function public.close_day(p_date date, p_cash numeric default null, p_note text default null)
+returns public.day_closings
+language plpgsql
+security invoker
+set search_path = public
+as $$
+declare
+  v_today date := (now() at time zone 'Asia/Bangkok')::date;
+  v_inc numeric(12,2); v_cnt numeric(12,2); v_qr numeric(12,2); v_exp numeric(12,2);
+  v_paid int; v_open int; r public.day_closings;
+begin
+  if not public.is_admin() then raise exception 'ไม่มีสิทธิ์ปิดยอด'; end if;
+  if p_date is null or p_date > v_today then raise exception 'ปิดยอดล่วงหน้าไม่ได้'; end if;
+  if p_cash is not null and (p_cash < 0 or p_cash > 100000000) then raise exception 'ยอดเงินสดไม่ถูกต้อง'; end if;
+
+  select coalesce(sum(total),0), coalesce(sum(total) filter (where pay <> 'qr'),0),
+         coalesce(sum(total) filter (where pay = 'qr'),0), count(*)
+    into v_inc, v_cnt, v_qr, v_paid
+    from public.orders
+   where paid and status <> 'cancelled'
+     and (coalesce(paid_at, created_at) at time zone 'Asia/Bangkok')::date = p_date;
+
+  select coalesce(sum(amount),0) into v_exp from public.expenses where date = p_date;
+
+  select count(*) into v_open from public.orders
+   where not paid and status <> 'cancelled'
+     and (created_at at time zone 'Asia/Bangkok')::date = p_date;
+
+  insert into public.day_closings as d
+    (biz_date, income, income_counter, income_qr, expense, net, orders_paid, orders_open,
+     cash_counted, note, closed_by, closed_by_email, closed_at)
+  values (p_date, v_inc, v_cnt, v_qr, v_exp, v_inc - v_exp, v_paid, v_open,
+     p_cash, nullif(btrim(coalesce(p_note,'')),''), auth.uid(), auth.jwt() ->> 'email', now())
+  on conflict (biz_date) do update set
+     income = excluded.income, income_counter = excluded.income_counter, income_qr = excluded.income_qr,
+     expense = excluded.expense, net = excluded.net, orders_paid = excluded.orders_paid,
+     orders_open = excluded.orders_open, cash_counted = excluded.cash_counted, note = excluded.note,
+     closed_by = excluded.closed_by, closed_by_email = excluded.closed_by_email, closed_at = excluded.closed_at
+  returning * into r;
+  return r;
+end $$;
+revoke execute on function public.close_day(date, numeric, text) from public, anon;
+grant execute on function public.close_day(date, numeric, text) to authenticated;
