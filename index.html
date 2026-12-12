@@ -555,6 +555,9 @@ input::placeholder{color:var(--ink-2);opacity:.7}
 .price{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent-ink)}
 .sec-head h2{position:relative}
 #pos-h::after{content:"";display:block;width:44px;height:4px;border-radius:4px;background:#FFD166;margin-top:6px}
+@media (prefers-reduced-motion:no-preference){.end-note b{display:inline-block;min-width:1.2em;text-align:center}}
+.end-note{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0;padding:10px 12px;border-radius:12px;background:var(--accent-soft);color:var(--accent-ink);font-size:.9rem;font-weight:600}
+.end-note .link{font-weight:600}
 .trbox{border:1px dashed var(--line-2);border-radius:12px;padding:8px 10px;margin:8px 0}
 .trbox summary{cursor:pointer;font-weight:600;color:var(--ink-2)}
 .trbox fieldset{border:0;padding:0;margin:8px 0 0;display:grid;gap:6px}
@@ -866,7 +869,7 @@ const I18N={};
 let LANG=(()=>{const ok=['th','en','zh','ja'];let v=null;try{v=localStorage.getItem('ks_lang');}catch(e){}if(ok.indexOf(v)>=0)return v;const n=String((navigator.languages&&navigator.languages[0])||navigator.language||'th').toLowerCase().slice(0,2);return ok.indexOf(n)>=0?n:'th';})();
 function addI(rows){for(const r of rows){['th','en','zh','ja'].forEach((l,i)=>{(I18N[l]||(I18N[l]={}))[r[0]]=r[i+1];});}}
 function tr(k,v){const L=I18N[LANG];let s=L&&L[k]!=null?L[k]:(I18N.en[k]!=null?I18N.en[k]:(I18N.th[k]!=null?I18N.th[k]:k));return v?s.replace(/\{(\w+)\}/g,(m,x)=>v[x]!=null?v[x]:m):s;}
-(function(){const R=[["art.alt", "ภาพประกอบแซนด์วิชครีม", "Cream sandwich illustration", "奶油三明治插图", "クリームサンドのイラスト"], ["promo.k", "ยินดีต้อนรับ", "Welcome", "欢迎光临", "いらっしゃいませ"], ["promo.t", "เลือกรสโปรด แล้วสั่งได้เลย", "Pick your favourite flavour and order", "选择喜欢的口味，马上下单", "お好きな味を選んで、すぐ注文"], ["promo.c1", "เลือกรสโปรด", "Pick a flavour", "选口味", "味を選ぶ"], ["promo.c2", "จ่ายที่ร้านหรือสแกน QR", "Pay at the shop or scan QR", "店内付款或扫码", "店頭払い・QR決済"], ["promo.c3", "รับเลขคิวทันที", "Get a queue number", "立即取号", "すぐ整理番号"], ["w.hello", "แซนด์วิชครีมนุ่ม ๆ สั่งง่ายใน 1 นาที", "Soft cream sandwiches, ordered in a minute", "柔软奶油三明治，一分钟轻松下单", "ふわふわクリームサンド、1分で注文"]];addI(R);addI([['qr.alt','QR code สำหรับชำระเงิน','QR code for payment','付款二维码','お支払いQRコード']]);})();
+(function(){const R=[["art.alt", "ภาพประกอบแซนด์วิชครีม", "Cream sandwich illustration", "奶油三明治插图", "クリームサンドのイラスト"], ["promo.k", "ยินดีต้อนรับ", "Welcome", "欢迎光临", "いらっしゃいませ"], ["promo.t", "เลือกรสโปรด แล้วสั่งได้เลย", "Pick your favourite flavour and order", "选择喜欢的口味，马上下单", "お好きな味を選んで、すぐ注文"], ["promo.c1", "เลือกรสโปรด", "Pick a flavour", "选口味", "味を選ぶ"], ["promo.c2", "จ่ายที่ร้านหรือสแกน QR", "Pay at the shop or scan QR", "店内付款或扫码", "店頭払い・QR決済"], ["promo.c3", "รับเลขคิวทันที", "Get a queue number", "立即取号", "すぐ整理番号"], ["w.hello", "แซนด์วิชครีมนุ่ม ๆ สั่งง่ายใน 1 นาที", "Soft cream sandwiches, ordered in a minute", "柔软奶油三明治，一分钟轻松下单", "ふわふわクリームサンド、1分で注文"]];addI(R);addI([['end.note','กลับสู่หน้าแรกใน {n} วินาที','Returning to the start screen in {n} s','{n} 秒后返回首页','{n}秒後にスタート画面へ戻ります'],['end.stay','อยู่หน้านี้ต่อ','Stay on this page','留在此页','このまま表示']]);addI([['qr.alt','QR code สำหรับชำระเงิน','QR code for payment','付款二维码','お支払いQRコード']]);})();
 const payTxt=p=>tr(p==='qr'?'pay.qr':'pay.counter');
 const SRV_ERR={'กรุณาใส่ชื่อผู้สั่ง (1–30 ตัวอักษร)':'e.name','วิธีชำระเงินไม่ถูกต้อง':'e.pay','ตะกร้าว่างหรือมีรายการมากเกินไป':'e.cart','จำนวนสินค้าไม่ถูกต้อง':'e.qty','เมนูที่เลือกหมดแล้วหรือไม่มีอยู่':'e.gone','ไม่พบออเดอร์':'e.noorder','คำสั่งไม่ถูกต้อง':'e.action'};
 addI([
@@ -1368,7 +1371,7 @@ function renderDone(){
       (done?'':'<div class="waitbox"><b>'+tr('wait.title')+'</b><p>'+msg+'</p><p class="hint">'+tr('wait.hint')+'</p></div>')+stepsHtml(o);
   }else{S.unpaidSeen=o.id;body=payBlock(o);}
   const nm=custName(o);
-  $('#cart-done').innerHTML='<div class="ticket"><div class="ticket-top"><small>'+tr('tk.queue')+'</small><div class="q">'+q3(o.no)+'</div>'+(nm?'<p class="tk-name">'+tr('tk.name',{n:esc(nm)})+'</p>':'')+'<span class="pill '+st.c+'" style="margin-top:8px;background:var(--surface);">'+tr('st.'+(ST[o.status]?o.status:'new'))+'</span></div><div class="ticket-bot">'+body+(canReceipt(o)?receiptHtml(o)+'<button class="btn lg" data-act="rc-save" data-id="'+esc(o.id)+'">'+tr('rc.save')+'</button>':'<p class="hint rc-wait" role="note">'+tr('rc.wait')+'</p>')+'<button class="btn primary lg" data-act="new-order">'+tr('new.order')+'</button></div></div>';
+  $('#cart-done').innerHTML='<div class="ticket"><div class="ticket-top"><small>'+tr('tk.queue')+'</small><div class="q">'+q3(o.no)+'</div>'+(nm?'<p class="tk-name">'+tr('tk.name',{n:esc(nm)})+'</p>':'')+'<span class="pill '+st.c+'" style="margin-top:8px;background:var(--surface);">'+tr('st.'+(ST[o.status]?o.status:'new'))+'</span></div><div class="ticket-bot">'+body+(canReceipt(o)?receiptHtml(o)+'<button class="btn lg" data-act="rc-save" data-id="'+esc(o.id)+'">'+tr('rc.save')+'</button>':'<p class="hint rc-wait" role="note">'+tr('rc.wait')+'</p>')+(canReceipt(o)&&S.endAt?'<p class="end-note" role="timer"><span>'+tr('end.note',{n:'<b id="end-sec">'+endLeft()+'</b>'})+'</span><button class="link" data-act="end-stay">'+tr('end.stay')+'</button></p>':'')+'<button class="btn primary lg" data-act="new-order">'+tr('new.order')+'</button></div></div>';
 }
 function hotItems(){
   const sold=S.popular||{};
@@ -1877,7 +1880,8 @@ document.addEventListener('click',ev=>{
     case 'cart-open':S.cartOpen=true;renderCart();break;
     case 'cart-close':S.cartOpen=false;renderCart();break;
     case 'order':placeOrder();break;
-    case 'new-order':S.last=null;S.cartOpen=false;LS.del('ks_last');renderPos();break;
+    case 'end-stay':S.endAt=null;S.endStay=S.last&&S.last.id;renderPos();break;
+    case 'new-order':S.endAt=null;S.last=null;S.cartOpen=false;LS.del('ks_last');renderPos();break;
     case 'claim':custAct('claim');break;
     case 'unclaim':custAct('unclaim');break;
     case 'qr-renew':custAct('renew');break;
@@ -1887,7 +1891,7 @@ document.addEventListener('click',ev=>{
     case 'pdf':exportPdf();break;
     case 'rc-open':openReceipt(id);break;
     case 'rc-close':closeReceipt();break;
-    case 'rc-save':saveReceipt(id||S.rcId);break;
+    case 'rc-save':if(S.endAt)S.endAt=Date.now()+15000;saveReceipt(id||S.rcId);break;
     case 'mf-img-pick':$('#mf-file').click();break;
     case 'mf-img-crop':recrop();break;
     case 'cr-asp':CR.asp=k;CR.z=1;resetCenter();layoutCrop();$('#cr-zoom').value=1;requestAnimationFrame(drawCrop);break;
@@ -2235,6 +2239,24 @@ document.addEventListener('keydown',ev=>{
 });
 window.addEventListener('resize',()=>{if(!$('#tour').hidden)renderTour();});
 document.addEventListener('click',ev=>{if(!ev.target.closest('#lang-menu,#lang-btn'))closeLangMenu();});
+/* ----- จบเซสชันลูกค้า: ได้ใบเสร็จแล้วนับถอยหลัง 10 วินาที กลับหน้าต้อนรับ ----- */
+const END_MS=10000;
+const endLeft=()=>Math.max(0,Math.ceil(((S.endAt||0)-Date.now())/1000));
+function endSession(){
+  S.endAt=null;S.endStay=null;S.last=null;S.cart={};S.cartOpen=false;
+  $('#f-name').value='';LS.del('ks_last');
+  try{sessionStorage.removeItem('ks_w');}catch(e){}
+  closeReceipt();
+  renderPos();window.scrollTo(0,0);showWelcome();
+}
+function endTick(){
+  const o=S.last&&(S.orders.find(x=>x.id===S.last.id)||S.last);
+  if(!o||!canReceipt(o)||!S.cartOpen||S.view!=='pos'||location.hash==='#admin'||S.endStay===o.id||!$('#welcome').hidden||!$('#tour').hidden){if(S.endAt){S.endAt=null;if(o&&canReceipt(o))renderPos();}return;}
+  if(!S.endAt){S.endAt=Date.now()+END_MS;renderPos();return;}
+  if(Date.now()>=S.endAt){endSession();return;}
+  const e=$('#end-sec');if(e)e.textContent=endLeft();
+}
+setInterval(endTick,250);
 function initI18n(){
   buildLangUI();buildArt();applyStatic();paintLangUI();
   let seen=false;try{seen=sessionStorage.getItem('ks_w')==='1';}catch(e){}
