@@ -350,3 +350,12 @@ begin
 end $$;
 revoke execute on function public.close_day(date, numeric, text) from public, anon;
 grant execute on function public.close_day(date, numeric, text) to authenticated;
+
+-- ---------- คำแปลเมนู/ชื่อร้าน (en, zh, ja) ----------
+-- รูปแบบ: {"en":{"name":"..","line":"..","desc":".."}, "zh":{...}, "ja":{...}}  (settings ใช้ name, tag)
+alter table public.menu add column if not exists i18n jsonb not null default '{}'::jsonb;
+alter table public.settings add column if not exists i18n jsonb not null default '{}'::jsonb;
+alter table public.menu drop constraint if exists menu_i18n_chk;
+alter table public.menu add constraint menu_i18n_chk check (jsonb_typeof(i18n)='object' and pg_column_size(i18n) < 4000);
+alter table public.settings drop constraint if exists settings_i18n_chk;
+alter table public.settings add constraint settings_i18n_chk check (jsonb_typeof(i18n)='object' and pg_column_size(i18n) < 2000);
