@@ -722,7 +722,7 @@ input::placeholder{color:var(--ink-2);opacity:.7}
           </div>
           <div id="cl-stats" class="cl-stats"></div>
           <div id="cl-msg" class="cl-msg"></div>
-          <div class="row-btns"><button class="btn primary" type="button" data-act="close-day" id="cl-btn">ปิดยอด</button><button class="btn danger" type="button" data-act="close-undo" id="cl-undo" hidden>ยกเลิกการปิดยอด</button></div>
+          <div class="row-btns"><button class="btn primary" type="button" data-act="close-day" id="cl-btn">ปิดยอด</button><button class="btn danger" type="button" data-act="close-undo" id="cl-undo" hidden>เคลียร์ยอด</button></div>
           <div class="cfm" id="cl-confirm" role="alertdialog" aria-labelledby="cfm-t" hidden></div>
           <div id="cl-list"></div>
         </section>
@@ -1562,13 +1562,13 @@ function renderClConfirm(k,c,f){
     if(f.open>0)warns.push('<b>คำเตือน:</b> ยังมี '+f.open+' ออเดอร์ ('+baht(f.openAmt)+') ที่ยังไม่ชำระ ยอดนี้จะไม่นับเป็นรายรับ');
     if(c)warns.push('วันนี้เคยปิดยอดแล้ว การปิดใหม่จะทับตัวเลขเดิม');
   }else{
-    warns.push('จะลบสถิติปิดยอดของวันที่ <b>'+esc(dayLabel(k))+'</b> (เงินสดที่นับและหมายเหตุที่บันทึกไว้จะหายไป)');
+    warns.push('จะเคลียร์ยอดที่ปิดไว้ของวันที่ <b>'+esc(dayLabel(k))+'</b> (เงินสดที่นับและหมายเหตุที่บันทึกไว้จะหายไป)');
     warns.push('ออเดอร์และรายจ่ายไม่ถูกลบ ปิดยอดใหม่ได้ภายหลัง');
   }
-  box.innerHTML='<h3 id="cfm-t">'+(two?'ยืนยันอีกครั้ง (2/2)':'ยืนยันการ'+(close?'ปิดยอด':'ยกเลิกการปิดยอด')+' (1/2)')+'</h3>'+
+  box.innerHTML='<h3 id="cfm-t">'+(two?'ยืนยันอีกครั้ง':'ยืนยันการ'+(close?'ปิดยอด':'เคลียร์ยอด'))+'</h3>'+
     (two?'<p class="note warn" role="status"><b>นี่คือการยืนยันครั้งสุดท้าย</b> ตรวจตัวเลขอีกรอบ แล้วกดปุ่มสีแดงเพื่อดำเนินการ</p>':'')+
     '<ul class="clr-list">'+warns.map(w=>'<li>'+w+'</li>').join('')+'</ul>'+
-    '<div class="clr-btns"><button type="button" class="btn" data-act="cfm-cancel">ยกเลิก</button>'+(two?'<button type="button" class="btn danger" data-act="cfm-go">'+(close?'ยืนยัน ปิดยอดเลย':'ยืนยัน ยกเลิกการปิดยอด')+'</button>':'<button type="button" class="btn primary" data-act="cfm-next">ถัดไป (1/2)</button>')+'</div>';
+    '<div class="clr-btns"><button type="button" class="btn" data-act="cfm-cancel">ยกเลิก</button>'+(two?'<button type="button" class="btn danger" data-act="cfm-go">'+(close?'ยืนยัน ปิดยอดเลย':'ยืนยัน เคลียร์ยอดเลย')+'</button>':'<button type="button" class="btn primary" data-act="cfm-next">ถัดไป</button>')+'</div>';
 }
 function renderClosing(){
   const k=S.cdate,f=dayFigures(k),c=S.closings.find(x=>x.date===k),today=dayKey(Date.now());
@@ -1588,7 +1588,7 @@ function renderClosing(){
   $('#cl-badge').innerHTML=c?'<span class="pill st-paid">ปิดยอดแล้ว</span>':'<span class="pill st-new">ยังไม่ปิดยอด</span>';
   const btn=$('#cl-btn');
   btn.textContent=c?'ปิดยอดใหม่ (อัปเดต)':'ปิดยอด '+dayLabel(k);
-  const u=$('#cl-undo');u.hidden=!c;u.textContent='ยกเลิกการปิดยอด';
+  const u=$('#cl-undo');u.hidden=!c;u.textContent='เคลียร์ยอด';
   renderClConfirm(k,c,f);
   const hist=S.closings.slice(0,10);
   $('#cl-list').innerHTML=hist.length?'<div class="cl-hist"><h4>ปิดยอดย้อนหลัง</h4><div class="tblwrap"><table class="tbl"><thead><tr><th>วันที่</th><th>รายรับ</th><th>รายจ่าย</th><th>สุทธิ</th><th>เงินสดเกิน/ขาด</th></tr></thead><tbody>'+hist.map(x=>{
@@ -1605,7 +1605,7 @@ async function closeDay(){
 }
 async function undoClose(){
   const k=S.cdate;ok(await sb.from('day_closings').delete().eq('biz_date',k));
-  await loadClosings();toast('ยกเลิกการปิดยอดแล้ว');
+  await loadClosings();toast('เคลียร์ยอดแล้ว');
 }
 function renderSummary(){
   renderClosing();
