@@ -558,6 +558,17 @@ input::placeholder{color:var(--ink-2);opacity:.7}
 @media (prefers-reduced-motion:no-preference){.end-note b{display:inline-block;min-width:1.2em;text-align:center}}
 .end-note{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0;padding:10px 12px;border-radius:12px;background:var(--accent-soft);color:var(--accent-ink);font-size:.9rem;font-weight:600}
 .end-note .link{font-weight:600}
+.ord-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.mode-seg{display:inline-flex;border:1px solid var(--line-2);border-radius:99px;overflow:hidden;background:var(--surface)}
+.mode-seg button{border:0;background:transparent;color:var(--ink-2);padding:0 16px;min-height:40px;font:600 .92rem var(--font)}
+.mode-seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent,#fff)}
+.hist-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.hist-bar .muted{margin:0;flex-basis:100%}
+.clr-confirm{border:2px solid var(--bad);margin-bottom:12px;display:grid;gap:10px}
+.clr-confirm h3{margin:0;color:var(--bad)}
+.clr-list{margin:0;padding-left:18px;display:grid;gap:4px}
+.clr-btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.btn.danger[disabled]{opacity:.5}
 .trbox{border:1px dashed var(--line-2);border-radius:12px;padding:8px 10px;margin:8px 0}
 .trbox summary{cursor:pointer;font-weight:600;color:var(--ink-2)}
 .trbox fieldset{border:0;padding:0;margin:8px 0 0;display:grid;gap:6px}
@@ -667,6 +678,18 @@ input::placeholder{color:var(--ink-2);opacity:.7}
       </div>
 
       <div id="p-orders" class="panel">
+        <div class="ord-bar">
+          <div class="mode-seg" role="group" aria-label="ช่วงเวลา">
+            <button type="button" data-act="ord-mode" data-k="today" id="om-today">วันนี้</button>
+            <button type="button" data-act="ord-mode" data-k="past" id="om-past">ดูย้อนหลัง</button>
+          </div>
+          <button type="button" class="btn" id="clr-open" data-act="clr-open">เคลียร์ออเดอร์วันนี้</button>
+        </div>
+        <div class="card clr-confirm" id="clr-confirm" role="alertdialog" aria-labelledby="clr-t" hidden></div>
+        <div class="hist-bar" id="hist-bar" hidden>
+          <label for="h-date">เลือกวันที่</label><input type="date" id="h-date">
+          <p class="muted" id="h-sum"></p>
+        </div>
         <div class="chips" id="ord-chips" role="group" aria-label="กรองออเดอร์"></div>
         <div id="ord-list" class="ord-list"></div>
       </div>
@@ -902,7 +925,7 @@ addI([
  ['hot.eyebrow','แนะนำวันนี้','Recommended today','今日推荐','本日のおすすめ'],
  ['hot.title','เมนูยอดฮิต','Popular picks','人气菜单','人気メニュー'],
  ['hot.rest','อันดับรองลงมา','Runners-up','其他排名','その他のランキング'],
- ['hot.sub.rank','ขายดีที่สุดในช่วง 30 วันที่ผ่านมา','Best seller in the last 30 days','近 30 天销量最高','過去30日で一番売れています'],
+ ['hot.sub.rank','ขายดี','Best seller','热销','人気No.1'],
  ['hot.sub.rec','เมนูแนะนำจากร้าน','Recommended by the shop','店家推荐','お店のおすすめ'],
  ['hot.badge.rank','ยอดฮิตอันดับ 1','No. 1 best seller','销量第一','人気 No.1'],
  ['hot.badge.rec','เมนูแนะนำ','Recommended','推荐','おすすめ'],
@@ -1042,14 +1065,14 @@ addI([
 const LS={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
 
 /* ================= time, receipt and image helpers ================= */
-const fullDate=ms=>{const d=new Date(ms);if(LANG==='th')return d.getDate()+' '+MON[d.getMonth()]+' '+(d.getFullYear()+543);const y=d.getFullYear(),mo=d.getMonth(),dd=d.getDate();if(LANG==='en')return dd+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][mo]+' '+y;return y+'年'+(mo+1)+'月'+dd+'日';};
+const fullDate=(f=>x=>{if(S.view!=='admin'||LANG==='th')return f(x);const v=LANG;LANG='th';try{return f(x);}finally{LANG=v;}})(ms=>{const d=new Date(ms);if(LANG==='th')return d.getDate()+' '+MON[d.getMonth()]+' '+(d.getFullYear()+543);const y=d.getFullYear(),mo=d.getMonth(),dd=d.getDate();if(LANG==='en')return dd+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][mo]+' '+y;return y+'年'+(mo+1)+'月'+dd+'日';});
 const fullDT=ms=>fullDate(ms)+' '+hhmm(ms);
-const durTxt=ms=>{if(ms<60000)return tr('d.s',{n:Math.max(0,Math.round(ms/1000))});const m=Math.round(ms/60000);return m<60?tr('d.m',{n:m}):tr('d.hm',{h:Math.floor(m/60),m:m%60});};
+const durTxt=(f=>x=>{if(S.view!=='admin'||LANG==='th')return f(x);const v=LANG;LANG='th';try{return f(x);}finally{LANG=v;}})(ms=>{if(ms<60000)return tr('d.s',{n:Math.max(0,Math.round(ms/1000))});const m=Math.round(ms/60000);return m<60?tr('d.m',{n:m}):tr('d.hm',{h:Math.floor(m/60),m:m%60});});
 const clockTxt=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600);return (h?h+':'+pad(Math.floor(s%3600/60)):Math.floor(s/60))+':'+pad(s%60);};
 const clock=since=>'<b class="clock" data-since="'+num(since)+'">'+clockTxt(Date.now()-num(since))+'</b>';
 const custName=o=>String(o.name||o.note||'').trim();
 const canReceipt=o=>!!o&&!!o.paid&&o.status!=='cancelled';
-const receiptNo=o=>dayKey(num(o.createdAt)).replace(/-/g,'').slice(2)+'-'+q3(o.no);
+const receiptNo=o=>dayKey(num(o.createdAt)).replace(/-/g,'').slice(2)+(num(o.round)>1?'-R'+num(o.round):'')+'-'+q3(o.no);
 const imgOk=p=>typeof p==='string'&&p.length>0;
 const pct=(a,b)=>b?(a/b*100).toFixed(1)+'%':'-';
 function artHtml(m){return m.imgUrl?'<img src="'+esc(m.imgUrl)+'" alt="" loading="lazy" decoding="async" data-art="'+esc(m.art||'plain')+'">':artSvg(m.art);}
@@ -1122,7 +1145,7 @@ function qrSvg(text){
 const S={db:null,dbState:'pending',canAdmin:null,canWrite:null,dl:null,
   view:'pos',tab:'orders',menu:[],orders:[],expenses:[],settings:{},
   loaded:{menu:false,orders:false,expenses:false,settings:false},fresh:{menu:false,orders:false,expenses:false,settings:false},
-  cart:{},cartOpen:false,last:null,placing:false,ordFilter:'active',range:'7',tableView:false,
+  cart:{},cartOpen:false,last:null,placing:false,ordFilter:'active',omode:'today',hdate:'',histRows:[],clrOpen:false,clearing:false,hLoading:false,range:'7',tableView:false,
   popular:{},closings:[],cdate:dayKey(Date.now()),clKey:'',session:null,armed:null,editId:null,assets:null,mimg:{mode:'keep'},rcId:null,tk:0,restored:false,unpaidSeen:null,busy:new Set(),slow:false,dirty:{name:false,pp:false,tag:false}};
 
 /* ================= toast ================= */
@@ -1420,20 +1443,82 @@ function orderCard(o){
   let extra='';
   if(claimed)extra='<span class="pill st-new">ลูกค้าแจ้งโอนแล้ว · ตรวจยอด</span>';
   else if(live&&!o.paid&&o.pay==='qr')extra=expLeft(o)>0?'<span class="pill st-making">QR เหลือ '+mmss(expLeft(o))+'</span>':'<span class="pill st-x">QR หมดเวลา</span>';
-  return '<article class="ord"><div class="ord-top"><span class="qno">#'+q3(o.no)+'</span>'+(nm?'<span class="ord-name">'+esc(nm)+'</span>':'')+'<span class="pill '+st.c+'">'+st.t+'</span>'+(o.demo?'<span class="pill st-done">ตัวอย่าง</span>':'')+'<span class="ord-time">'+whenLabel(num(o.createdAt))+'</span></div>'+
+  return '<article class="ord"><div class="ord-top"><span class="qno">#'+q3(o.no)+'</span>'+(num(o.round)>1?'<span class="pill st-done">รอบ '+num(o.round)+'</span>':'')+(nm?'<span class="ord-name">'+esc(nm)+'</span>':'')+'<span class="pill '+st.c+'">'+st.t+'</span>'+(o.demo?'<span class="pill st-done">ตัวอย่าง</span>':'')+'<span class="ord-time">'+whenLabel(num(o.createdAt))+'</span></div>'+
     '<ul class="ord-items">'+items+'</ul>'+timingHtml(o)+
     '<div class="ord-mid"><b>'+baht(o.total)+'</b><span class="pill st-done">'+(PAY[o.pay]||'ชำระที่ร้าน')+'</span>'+(o.status==='cancelled'?'':'<span class="pill '+(o.paid?'st-paid':'st-unpaid')+'">'+(o.paid?'รับเงินแล้ว':'ยังไม่ได้รับเงิน')+'</span>')+extra+'</div>'+
     '<div class="ord-act">'+act+'</div></article>';
 }
+const isActiveO=o=>['new','making','ready'].indexOf(o.status)>=0||!o.status;
+function ordBase(){
+  const t=dayKey(Date.now());
+  if(S.omode==='past')return S.orders.filter(o=>dayKey(num(o.createdAt))===S.hdate);
+  return S.orders.filter(o=>!o.clearedAt&&(isActiveO(o)||dayKey(num(o.createdAt))===t));
+}
+function clearable(){return ordBase().filter(o=>!isActiveO(o));}
 function renderOrders(){
-  const act=S.orders.filter(o=>['new','making','ready'].indexOf(o.status)>=0||!o.status);
-  const cnt=k=>S.orders.filter(o=>o.status===k).length,f=S.ordFilter;
+  const past=S.omode==='past',base=ordBase();
+  const act=S.orders.filter(o=>!o.clearedAt&&isActiveO(o));
+  const cnt=k=>base.filter(o=>o.status===k).length;
+  let f=S.ordFilter;if(past&&f==='active')f='all';
   $('#c-active').textContent=act.length;
-  $('#ord-chips').innerHTML=[['active','ต้องทำ',act.length],['done','เสร็จสิ้น',cnt('done')],['cancelled','ยกเลิก',cnt('cancelled')],['all','ทั้งหมด',S.orders.length]]
-    .map(c=>'<button class="chip" data-act="ord-filter" data-k="'+c[0]+'" aria-pressed="'+(f===c[0])+'">'+c[1]+' <span class="n">'+c[2]+'</span></button>').join('');
-  let list=f==='active'?act.slice().sort((a,b)=>(isClaimed(a)?0:1)-(isClaimed(b)?0:1)||num(a.createdAt)-num(b.createdAt)):S.orders.filter(o=>f==='all'||o.status===f);
-  list=list.slice(0,f==='active'?200:60);
-  $('#ord-list').innerHTML=list.length?list.map(orderCard).join(''):'<p class="empty" style="grid-column:1/-1">'+(f==='active'?(S.fresh.orders?'ยังไม่มีออเดอร์ที่ต้องทำ ออเดอร์ใหม่จากหน้าร้านจะขึ้นที่นี่ทันที':'กำลังโหลดออเดอร์…'):'ไม่มีรายการในหมวดนี้')+'</p>';
+  $('#om-today').setAttribute('aria-pressed',String(!past));$('#om-past').setAttribute('aria-pressed',String(past));
+  $('#hist-bar').hidden=!past;
+  const hd=$('#h-date');if(hd.value!==S.hdate)hd.value=S.hdate;hd.max=dayKey(Date.now());
+  const co=$('#clr-open'),nClr=clearable().length;
+  co.hidden=past;co.disabled=!nClr;co.textContent=nClr?'เคลียร์ออเดอร์วันนี้ ('+nClr+')':'ไม่มีออเดอร์ให้เคลียร์';
+  if(past){
+    const paid=base.filter(o=>o.paid&&o.status!=='cancelled');
+    $('#h-sum').textContent=S.hLoading?'กำลังโหลด…':dayLabel(S.hdate)+' · '+base.length+' ออเดอร์ · รับเงินแล้ว '+paid.length+' ออเดอร์ รวม '+baht(paid.reduce((a,o)=>a+num(o.total),0));
+  }
+  renderClrConfirm();
+  const chips=past?[['all','ทั้งหมด',base.length],['done','เสร็จสิ้น',cnt('done')],['cancelled','ยกเลิก',cnt('cancelled')],['active','ยังค้าง',base.filter(isActiveO).length]]
+    :[['active','ต้องทำ',act.length],['done','เสร็จสิ้น',cnt('done')],['cancelled','ยกเลิก',cnt('cancelled')],['all','ทั้งหมด',base.length]];
+  $('#ord-chips').innerHTML=chips.map(c=>'<button class="chip" data-act="ord-filter" data-k="'+c[0]+'" aria-pressed="'+(f===c[0])+'">'+c[1]+' <span class="n">'+c[2]+'</span></button>').join('');
+  const pool=f==='active'&&!past?act:base;
+  let list=f==='active'?pool.filter(isActiveO).sort((a,b)=>(isClaimed(a)?0:1)-(isClaimed(b)?0:1)||num(a.createdAt)-num(b.createdAt)):pool.filter(o=>f==='all'||o.status===f);
+  list=list.slice(0,f==='active'?200:100);
+  $('#ord-list').innerHTML=list.length?list.map(orderCard).join(''):'<p class="empty" style="grid-column:1/-1">'+(past?(S.hLoading?'กำลังโหลดออเดอร์…':'ไม่มีออเดอร์ในวันนี้หรือหมวดนี้'):f==='active'?(S.fresh.orders?'ยังไม่มีออเดอร์ที่ต้องทำ ออเดอร์ใหม่จากหน้าร้านจะขึ้นที่นี่ทันที':'กำลังโหลดออเดอร์…'):'ไม่มีรายการในหมวดนี้')+'</p>';
+}
+function renderClrConfirm(){
+  const box=$('#clr-confirm');
+  if(!S.clrOpen||S.omode==='past'){box.hidden=true;box.innerHTML='';return;}
+  const cl=clearable(),act=S.orders.filter(o=>!o.clearedAt&&isActiveO(o)).length;
+  const done=cl.filter(o=>o.status==='done').length,can=cl.filter(o=>o.status==='cancelled').length;
+  const unpaid=cl.filter(o=>o.status==='done'&&!o.paid).length;
+  const paid=cl.filter(o=>o.paid&&o.status!=='cancelled').reduce((a,o)=>a+num(o.total),0);
+  const li=x=>'<li>'+x+'</li>';
+  box.hidden=false;
+  box.innerHTML='<h3 id="clr-t">เคลียร์ออเดอร์วันนี้ และเริ่มวันใหม่?</h3>'+
+   '<ul class="clr-list">'+li('เคลียร์ <b>'+cl.length+'</b> ออเดอร์ (เสร็จสิ้น '+done+' · ยกเลิก '+can+') รับเงินแล้วรวม <b>'+baht(paid)+'</b>')+
+   li('ออเดอร์ไม่ถูกลบ ดูย้อนหลังได้ที่ “ดูย้อนหลัง” และยอดในสรุปรายรับรายจ่ายไม่เปลี่ยน')+
+   li('ระบบจะปิดยอดของวันนี้ให้อัตโนมัติ ถ้ายังไม่ได้ปิดยอด')+
+   li('ลูกค้าคนถัดไปจะได้คิว 001 ใหม่')+'</ul>'+
+   (act?'<p class="note warn" role="status">ยังมี '+act+' ออเดอร์ที่ยังไม่เสร็จ จะไม่ถูกเคลียร์และยังอยู่ในรายการ “ต้องทำ”</p>':'')+
+   (unpaid?'<p class="note warn" role="status">มี '+unpaid+' ออเดอร์ที่เสร็จแล้วแต่ยังไม่ได้ยืนยันรับเงิน ถ้าต้องการให้นับเป็นรายรับ ให้กดยืนยันรับเงินก่อน (ยกเลิกแล้วกลับไปทำได้)</p>':'')+
+   '<div class="clr-btns"><button type="button" class="btn" data-act="clr-cancel">ยกเลิก</button><button type="button" class="btn danger" data-act="clr-do"'+(S.clearing?' disabled':'')+'>'+(S.clearing?'กำลังเคลียร์…':'ยืนยันเคลียร์ออเดอร์')+'</button></div>';
+}
+async function loadHist(k){
+  S.hLoading=true;renderOrders();
+  try{
+    const a=new Date(parseDay(k).getFullYear(),parseDay(k).getMonth(),parseDay(k).getDate()),b=new Date(a.getTime()+864e5);
+    const rows=ok(await sb.from('orders').select('*').gte('created_at',a.toISOString()).lt('created_at',b.toISOString()).order('created_at',{ascending:false}).limit(500)).map(mapOrder);
+    if(S.hdate===k){S.histRows=rows;mergeHist();}
+  }catch(e){toast('โหลดออเดอร์ย้อนหลังไม่สำเร็จ');}
+  S.hLoading=false;renderOrders();
+}
+function mergeHist(){
+  const ids=new Set(S.orders.map(o=>o.id));
+  S.orders=S.orders.concat((S.histRows||[]).filter(o=>!ids.has(o.id)));
+}
+async function clearOrders(){
+  if(S.clearing)return;S.clearing=true;renderOrders();
+  try{
+    const r=ok(await sb.rpc('clear_orders'));
+    S.clrOpen=false;S.clearing=false;
+    await loadOrders();await loadClosings();
+    toast('เคลียร์แล้ว '+num(r&&r.cleared)+' ออเดอร์ เริ่มวันใหม่ได้เลย');
+  }catch(e){S.clearing=false;toast(errMsg?errMsg(e):'เคลียร์ไม่สำเร็จ');}
+  renderAll();
 }
 /* ================= ปิดยอดประจำวัน ================= */
 function dayFigures(k){
@@ -1900,6 +1985,10 @@ document.addEventListener('click',ev=>{
     case 'cr-ok':cropDone();break;
     case 'mf-img-del':if(S.mimg.url)URL.revokeObjectURL(S.mimg.url);S.mimg={mode:'remove'};paintImgPick();break;
     case 'ord-filter':S.ordFilter=k;renderOrders();break;
+    case 'ord-mode':S.omode=k;S.clrOpen=false;if(k==='past'){if(!S.hdate){const d=new Date(Date.now()-864e5);S.hdate=dayKey(d.getTime());}loadHist(S.hdate);}else{S.ordFilter='active';renderOrders();}break;
+    case 'clr-open':S.clrOpen=true;renderOrders();$('#clr-confirm').scrollIntoView({block:'nearest'});break;
+    case 'clr-cancel':S.clrOpen=false;renderOrders();break;
+    case 'clr-do':clearOrders();break;
     case 'o-next':{const o=S.orders.find(x=>x.id===id);if(!o)break;const flow={new:'making',making:'ready',ready:'done'};const p={status:flow[o.status]},tf={new:'startedAt',making:'readyAt',ready:'doneAt'}[o.status];if(tf)p[tf]=Date.now();if(o.status==='ready'&&!o.paid){p.paid=true;p.paidAt=Date.now();}patchOrder(id,p);break;}
     case 'o-paid':patchOrder(id,{paid:true,paidAt:Date.now()});break;
     case 'o-cancel':if(arm('cancel:'+id))patchOrder(id,{status:'cancelled',cancelledAt:Date.now()});else renderOrders();break;
@@ -1932,6 +2021,7 @@ $('#mf-file').addEventListener('change',async ev=>{const f=ev.target.files&&ev.t
   openCrop(URL.createObjectURL(f),true);});
 paintTheme();
 $('#exp-form').addEventListener('submit',saveExpense);
+$('#h-date').addEventListener('change',()=>{const v=$('#h-date').value;if(v&&v<=dayKey(Date.now())){S.hdate=v;loadHist(v);}});
 $('#c-date').addEventListener('change',()=>{const v=$('#c-date').value;S.cdate=v&&v<=dayKey(Date.now())?v:dayKey(Date.now());renderClosing();});
 $('#c-cash').addEventListener('input',renderClosing);
 $('#menu-form').addEventListener('submit',ev=>{ev.preventDefault();saveMenu();});
@@ -1971,7 +2061,7 @@ const BUCKET='menu-images';
 const tms=v=>v?Date.parse(v):0;
 function imgUrlOf(path){return path&&sb?sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl:'';}
 function mapMenu(r){return {i18n:(r.i18n&&typeof r.i18n==='object')?r.i18n:{},id:r.id,line:r.line||'',name:r.name,desc:r.descr||'',price:num(r.price),art:r.art||'plain',img:r.img_path||'',imgUrl:imgUrlOf(r.img_path),available:r.available!==false,sort:num(r.sort)};}
-function mapOrder(r){return {id:r.id,no:num(r.no),name:r.customer_name||'',items:(r.items||[]).map(i=>({id:i.id,name:i.name,line:i.line||'',price:num(i.price),qty:num(i.qty)})),total:num(r.total),pay:r.pay,paid:!!r.paid,paidAt:tms(r.paid_at),
+function mapOrder(r){return {id:r.id,no:num(r.no),round:num(r.round)||1,clearedAt:tms(r.cleared_at),name:r.customer_name||'',items:(r.items||[]).map(i=>({id:i.id,name:i.name,line:i.line||'',price:num(i.price),qty:num(i.qty)})),total:num(r.total),pay:r.pay,paid:!!r.paid,paidAt:tms(r.paid_at),
   payClaimed:!!r.pay_claimed,claimedAt:tms(r.claimed_at),expiresAt:tms(r.expires_at),status:r.status,createdAt:tms(r.created_at),startedAt:tms(r.started_at),readyAt:tms(r.ready_at),doneAt:tms(r.done_at),cancelledAt:tms(r.cancelled_at),demo:!!r.demo};}
 function mapExp(r){return {id:r.id,date:r.date,cat:r.cat,amount:num(r.amount),note:r.note||'',createdAt:tms(r.created_at),demo:!!r.demo};}
 const later=(()=>{const t={};return (k,fn)=>{clearTimeout(t[k]);t[k]=setTimeout(fn,300);};})();
@@ -1979,7 +2069,7 @@ function ok(res){if(res.error)throw res.error;return res.data;}
 async function loadMenu(){S.menu=ok(await sb.from('menu').select('*').order('sort').order('created_at')).map(mapMenu);S.loaded.menu=S.fresh.menu=true;sched();}
 async function loadSettings(){const d=ok(await sb.from('settings').select('*').eq('id',1).maybeSingle());S.settings=d?{name:d.name,tagline:d.tagline,promptpay:d.promptpay,i18n:(d.i18n&&typeof d.i18n==='object')?d.i18n:{}}:{};S.loaded.settings=S.fresh.settings=true;sched();}
 async function loadPopular(){const r=await sb.rpc('popular_menu',{p_days:30});if(r.error)return;const m={};(r.data||[]).forEach(x=>{m[x.menu_id]=num(x.sold);});S.popular=m;sched();}
-async function loadOrders(){if(!S.canAdmin)return;S.orders=ok(await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(1000)).map(mapOrder);S.loaded.orders=S.fresh.orders=true;sched();}
+async function loadOrders(){if(!S.canAdmin)return;S.orders=ok(await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(1000)).map(mapOrder);if(S.omode==='past')mergeHist();S.loaded.orders=S.fresh.orders=true;sched();}
 function mapClosing(r){return {date:r.biz_date,income:num(r.income),cnt:num(r.income_counter),qr:num(r.income_qr),expense:num(r.expense),net:num(r.net),paidN:num(r.orders_paid),open:num(r.orders_open),cash:r.cash_counted==null?null:num(r.cash_counted),note:r.note||'',by:r.closed_by_email||'',closedAt:tms(r.closed_at)};}
 async function loadClosings(){if(!S.canAdmin)return;S.closings=ok(await sb.from('day_closings').select('*').order('biz_date',{ascending:false}).limit(60)).map(mapClosing);sched();}
 async function loadExpenses(){if(!S.canAdmin)return;S.expenses=ok(await sb.from('expenses').select('*').order('date',{ascending:false}).order('created_at',{ascending:false}).limit(1000)).map(mapExp);S.loaded.expenses=S.fresh.expenses=true;sched();}

@@ -359,3 +359,83 @@ alter table public.menu drop constraint if exists menu_i18n_chk;
 alter table public.menu add constraint menu_i18n_chk check (jsonb_typeof(i18n)='object' and pg_column_size(i18n) < 4000);
 alter table public.settings drop constraint if exists settings_i18n_chk;
 alter table public.settings add constraint settings_i18n_chk check (jsonb_typeof(i18n)='object' and pg_column_size(i18n) < 2000);
+
+-- ---------- เคลียร์ออเดอร์ / เริ่มวันใหม่ ----------
+alter table public.orders add column if not exists cleared_at timestamptz;
+alter table public.orders add column if not exists round int not null default 1;
+alter table public.orders drop constraint if exists orders_biz_date_no_key;
+alter table public.orders drop constraint if exists orders_biz_date_round_no_key;
+alter table public.orders add constraint orders_biz_date_round_no_key unique (biz_date, round, no);
+
+create or replace function public.order_json(o public.orders)
+returns jsonb language sql immutable set search_path = public as $$
+  select jsonb_build_object(
+    'id', o.id, 'no', o.no, 'round', o.round, 'customer_name', o.customer_name, 'items', o.items, 'total', o.total,
+    'pay', o.pay, 'paid', o.paid, 'paid_at', o.paid_at, 'pay_claimed', o.pay_claimed, 'claimed_at', o.claimed_at,
+    'expires_at', o.expires_at, 'status', o.status, 'created_at', o.created_at, 'started_at', o.started_at,
+    'ready_at', o.ready_at, 'done_at', o.done_at, 'cancelled_at', o.cancelled_at);
+$$;
+revoke execute on function public.order_json(public.orders) from public, anon, authenticated;
+
+create or replace function public.place_order(p_name text, p_pay text, p_items jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_name  text := btrim(coalesce(p_name, ''));
+  v_items jsonb := '[]'::jsonb;
+  v_total numeric(10,2) := 0;
+  v_date  date := (now() at time zone 'Asia/Bangkok')::date;
+  v_no    int;
+  v_round int;
+  r       record;
+  o       public.orders;
+begin
+  if char_length(v_name) < 1 or char_length(v_name) > 30 then raise exception 'กรุณาใส่ชื่อผู้สั่ง (1–30 ตัวอักษร)'; end if;
+  if p_pay not in ('counter','qr') then raise exception 'วิธีชำระเงินไม่ถูกต้อง'; end if;
+  if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 or jsonb_array_length(p_items) > 30 then
+    raise exception 'ตะกร้าว่างหรือมีรายการมากเกินไป';
+  end if;
+  for r in
+    select m.id, m.name, m.line, m.price, sum(x.qty)::int as qty
+    from jsonb_to_recordset(p_items) as x(id uuid, qty int)
+    join public.menu m on m.id = x.id and m.available
+    group by m.id, m.name, m.line, m.price, m.sort
+    order by m.sort
+  loop
+    if r.qty < 1 or r.qty > 50 then raise exception 'จำนวนสินค้าไม่ถูกต้อง'; end if;
+    v_items := v_items || jsonb_build_object('id', r.id, 'name', r.name, 'line', r.line, 'price', r.price, 'qty', r.qty);
+    v_total := v_total + r.price * r.qty;
+  end loop;
+  if jsonb_array_length(v_items) = 0 then raise exception 'เมนูที่เลือกหมดแล้วหรือไม่มีอยู่'; end if;
+
+  perform pg_advisory_xact_lock(hashtext('orders_no_' || v_date));
+  -- รอบของวัน: ถ้ารอบล่าสุดถูกเคลียร์แล้ว ออเดอร์ใหม่เริ่มรอบใหม่ (คิวกลับมาเริ่ม 1)
+  select coalesce(max(round), 1) into v_round from public.orders where biz_date = v_date;
+  if exists (select 1 from public.orders where biz_date = v_date and round = v_round and cleared_at is not null) then
+    v_round := v_round + 1;
+  end if;
+  select coalesce(max(no), 0) + 1 into v_no from public.orders where biz_date = v_date and round = v_round;
+
+  insert into public.orders (no, round, biz_date, customer_name, items, total, pay, expires_at)
+  values (v_no, v_round, v_date, v_name, v_items, v_total, p_pay, case when p_pay = 'qr' then now() + interval '10 minutes' end)
+  returning * into o;
+  return public.order_json(o) || jsonb_build_object('token', o.token);
+end $$;
+
+-- เคลียร์ออเดอร์ที่เสร็จสิ้น/ยกเลิก ออกจากหน้าวันนี้ (ไม่ลบข้อมูล ยังดูย้อนหลังได้) ออเดอร์ที่ยังไม่เสร็จจะค้างไว้
+create or replace function public.clear_orders()
+returns jsonb language plpgsql security invoker set search_path = public as $$
+declare
+  v_today date := (now() at time zone 'Asia/Bangkok')::date;
+  v_cleared int; v_active int;
+begin
+  if not public.is_admin() then raise exception 'ไม่มีสิทธิ์เคลียร์ออเดอร์'; end if;
+  select count(*) into v_active from public.orders where cleared_at is null and status in ('new','making','ready');
+  if not exists (select 1 from public.day_closings where biz_date = v_today) then
+    perform public.close_day(v_today, null, 'ปิดยอดอัตโนมัติตอนเคลียร์ออเดอร์');
+  end if;
+  update public.orders set cleared_at = now() where cleared_at is null and status in ('done','cancelled');
+  get diagnostics v_cleared = row_count;
+  return jsonb_build_object('cleared', v_cleared, 'active', v_active);
+end $$;
+revoke execute on function public.clear_orders() from public, anon;
+grant execute on function public.clear_orders() to authenticated;
