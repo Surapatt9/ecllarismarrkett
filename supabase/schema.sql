@@ -439,3 +439,11 @@ begin
 end $$;
 revoke execute on function public.clear_orders() from public, anon;
 grant execute on function public.clear_orders() to authenticated;
+
+-- ---------- เมนูยอดฮิตที่หน้าหลัก (ผู้ดูแลเลือกและเรียงลำดับ) ----------
+alter table public.settings add column if not exists hot_mode text not null default 'auto';
+alter table public.settings add column if not exists hot_order uuid[] not null default '{}';
+alter table public.settings drop constraint if exists settings_hot_mode_chk;
+alter table public.settings add constraint settings_hot_mode_chk check (hot_mode in ('auto','manual'));
+alter table public.settings drop constraint if exists settings_hot_order_chk;
+alter table public.settings add constraint settings_hot_order_chk check (cardinality(hot_order) <= 5);

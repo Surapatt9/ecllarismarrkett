@@ -569,6 +569,18 @@ input::placeholder{color:var(--ink-2);opacity:.7}
 .clr-list{margin:0;padding-left:18px;display:grid;gap:4px}
 .clr-btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .btn.danger[disabled]{opacity:.5}
+.cfm{border:2px solid var(--bad);border-radius:14px;padding:12px;margin-top:12px;display:grid;gap:10px;background:var(--surface)}
+.cfm h3{margin:0;color:var(--bad)}
+.hot-admin{margin-bottom:14px;display:grid;gap:10px}
+.hot-admin h3{margin:0}.hot-admin .hint{margin:0}
+.hot-ed{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.hot-ed li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.hot-ed .hno{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#FFD166;color:#3A2200;font-weight:700;font-size:.85rem;flex:none}
+.hot-ed b{flex:1;min-width:0;overflow-wrap:anywhere}
+.hot-ed .hbtn{display:flex;gap:6px;margin-left:auto}
+.hot-ed .btn[disabled]{opacity:.4}
+.hot-add{display:flex;gap:8px;flex-wrap:wrap}.hot-add select{flex:1;min-width:0;min-height:44px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .trbox{border:1px dashed var(--line-2);border-radius:12px;padding:8px 10px;margin:8px 0}
 .trbox summary{cursor:pointer;font-weight:600;color:var(--ink-2)}
 .trbox fieldset{border:0;padding:0;margin:8px 0 0;display:grid;gap:6px}
@@ -711,6 +723,7 @@ input::placeholder{color:var(--ink-2);opacity:.7}
           <div id="cl-stats" class="cl-stats"></div>
           <div id="cl-msg" class="cl-msg"></div>
           <div class="row-btns"><button class="btn primary" type="button" data-act="close-day" id="cl-btn">ปิดยอด</button><button class="btn danger" type="button" data-act="close-undo" id="cl-undo" hidden>ยกเลิกการปิดยอด</button></div>
+          <div class="cfm" id="cl-confirm" role="alertdialog" aria-labelledby="cfm-t" hidden></div>
           <div id="cl-list"></div>
         </section>
         <div class="grid-cards">
@@ -737,6 +750,7 @@ input::placeholder{color:var(--ink-2);opacity:.7}
 
       <div id="p-menu" class="panel" hidden>
         <div class="panel-head"><h3>เมนูอาหาร</h3><button class="btn primary sm" data-act="menu-new">เพิ่มเมนู</button></div>
+        <div class="card hot-admin" id="hot-admin"></div>
         <div id="menu-admin" class="menu-list"></div>
       </div>
 
@@ -925,7 +939,7 @@ addI([
  ['hot.eyebrow','แนะนำวันนี้','Recommended today','今日推荐','本日のおすすめ'],
  ['hot.title','เมนูยอดฮิต','Popular picks','人气菜单','人気メニュー'],
  ['hot.rest','อันดับรองลงมา','Runners-up','其他排名','その他のランキング'],
- ['hot.sub.rank','ขายดี','Best seller','热销','人気No.1'],
+ ['hot.sub.rank','ขายดีที่สุด','Best seller','最热销','一番人気'],
  ['hot.sub.rec','เมนูแนะนำจากร้าน','Recommended by the shop','店家推荐','お店のおすすめ'],
  ['hot.badge.rank','ยอดฮิตอันดับ 1','No. 1 best seller','销量第一','人気 No.1'],
  ['hot.badge.rec','เมนูแนะนำ','Recommended','推荐','おすすめ'],
@@ -1396,8 +1410,11 @@ function renderDone(){
   const nm=custName(o);
   $('#cart-done').innerHTML='<div class="ticket"><div class="ticket-top"><small>'+tr('tk.queue')+'</small><div class="q">'+q3(o.no)+'</div>'+(nm?'<p class="tk-name">'+tr('tk.name',{n:esc(nm)})+'</p>':'')+'<span class="pill '+st.c+'" style="margin-top:8px;background:var(--surface);">'+tr('st.'+(ST[o.status]?o.status:'new'))+'</span></div><div class="ticket-bot">'+body+(canReceipt(o)?receiptHtml(o)+'<button class="btn lg" data-act="rc-save" data-id="'+esc(o.id)+'">'+tr('rc.save')+'</button>':'<p class="hint rc-wait" role="note">'+tr('rc.wait')+'</p>')+(canReceipt(o)&&S.endAt?'<p class="end-note" role="timer"><span>'+tr('end.note',{n:'<b id="end-sec">'+endLeft()+'</b>'})+'</span><button class="link" data-act="end-stay">'+tr('end.stay')+'</button></p>':'')+'<button class="btn primary lg" data-act="new-order">'+tr('new.order')+'</button></div></div>';
 }
+const hotManual=()=>S.settings.hotMode==='manual'&&hotManualList().length>0;
+function hotManualList(){const sold=S.popular||{};return (S.settings.hotOrder||[]).map(id=>S.menu.find(m=>m.id===id)).filter(m=>m&&m.available!==false).map(m=>({m:m,sold:sold[m.id]||0}));}
 function hotItems(){
   const sold=S.popular||{};
+  if(hotManual())return hotManualList().slice(0,5);
   const avail=S.menu.filter(m=>m.available!==false).map(m=>({m:m,sold:sold[m.id]||0}));
   const top=avail.filter(x=>x.sold>0).sort((a,b)=>b.sold-a.sold||num(a.m.sort)-num(b.m.sort));
   return top.concat(avail.filter(x=>!x.sold)).slice(0,5);
@@ -1406,15 +1423,15 @@ function renderHot(){
   const sec=$('#hot-sec'),list=S.dbState==='ok'&&S.menu.length?hotItems():[];
   if(!list.length){sec.hidden=true;return;}
   sec.hidden=false;
-  const h=list[0],m=h.m,ranked=h.sold>0;
+  const man=hotManual(),h=list[0],m=h.m,ranked=man||h.sold>0;
   $('#hot-sub').textContent=ranked?tr('hot.sub.rank'):tr('hot.sub.rec');
   $('#hot-hero').innerHTML='<article class="hot-hero"><div class="hot-art'+imgCls(m)+'"><span class="rank r1">'+'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.7 5.9 6.4.7-4.8 4.3 1.4 6.3L12 16.8 6.3 20l1.4-6.3L2.9 9.4l6.4-.7z"/></svg>'+(ranked?tr('hot.badge.rank'):tr('hot.badge.rec'))+'</span>'+artHtml(m)+'</div><div class="hot-hero-body">'+
     (mLine(m)?'<p class="hot-line">'+esc(mLine(m))+'</p>':'')+'<h3 class="hot-name">'+esc(mName(m))+'</h3>'+(mDesc(m)?'<p class="hot-desc">'+esc(mDesc(m))+'</p>':'')+
-    '<div class="hot-stats">'+(ranked?'<span class="hstat"><b>'+h.sold+'</b><small>'+tr('hot.sold30')+'</small></span>':'<span class="hstat"><b>'+tr('hot.new')+'</b><small>'+tr('hot.sub.rec')+'</small></span>')+'<span class="hstat"><b>'+baht(m.price)+'</b><small>'+tr('hot.price')+'</small></span></div>'+
+    '<div class="hot-stats">'+(h.sold>0?'<span class="hstat"><b>'+h.sold+'</b><small>'+tr('hot.sold30')+'</small></span>':'<span class="hstat"><b>'+tr('hot.new')+'</b><small>'+tr('hot.sub.rec')+'</small></span>')+'<span class="hstat"><b>'+baht(m.price)+'</b><small>'+tr('hot.price')+'</small></span></div>'+
     '<div class="hot-cta">'+ctlHtml(m,false,'hero')+'</div></div></article>';
   const rest=list.slice(1),ol=$('#hot-list');
   ol.hidden=!rest.length;
-  ol.innerHTML=rest.map((x,i)=>{const r=x.sold>0,mm=x.m;return '<li class="hot-row"><span class="hot-no'+(r?' m'+(i+2):' plain')+'" aria-label="'+(r?tr('hot.rankn',{n:i+2}):tr('hot.badge.rec'))+'">'+(r?i+2:'•')+'</span><span class="hot-thumb'+imgCls(mm)+'">'+artHtml(mm)+'</span><span class="hot-t"><b>'+esc(mName(mm))+'</b><small>'+(r?tr('hot.soldn',{n:x.sold}):'')+baht(mm.price)+'</small></span>'+ctlHtml(mm,false,true)+'</li>';}).join('');
+  ol.innerHTML=rest.map((x,i)=>{const r=man||x.sold>0,mm=x.m;return '<li class="hot-row"><span class="hot-no'+(r?' m'+(i+2):' plain')+'" aria-label="'+(r?tr('hot.rankn',{n:i+2}):tr('hot.badge.rec'))+'">'+(r?i+2:'•')+'</span><span class="hot-thumb'+imgCls(mm)+'">'+artHtml(mm)+'</span><span class="hot-t"><b>'+esc(mName(mm))+'</b><small>'+(x.sold>0?tr('hot.soldn',{n:x.sold}):'')+baht(mm.price)+'</small></span>'+ctlHtml(mm,false,true)+'</li>';}).join('');
 }
 function renderPos(){renderHot();renderMenu();renderCart();}
 
@@ -1531,6 +1548,28 @@ function dayFigures(k){
   for(const e of S.expenses)if(e.date===k)expense+=num(e.amount);
   return {income:income,cnt:cnt,qr:qr,paidN:paidN,open:open,openAmt:openAmt,expense:expense,net:income-expense};
 }
+function renderClConfirm(k,c,f){
+  const box=$('#cl-confirm'),cf=S.cfm;
+  if(cf&&cf.k!==k){S.cfm=null;}
+  const on=!!S.cfm;
+  box.hidden=!on;$('#cl-btn').hidden=on;if(on)$('#cl-undo').hidden=true;
+  if(!on){box.innerHTML='';return;}
+  const x=S.cfm,two=x.step===2,close=x.kind==='close',b=c?{income:c.income,expense:c.expense,net:c.net}:f;
+  const warns=[];
+  if(close){
+    warns.push('ปิดยอดวันที่ <b>'+esc(dayLabel(k))+'</b>: รายรับ <b>'+baht(b.income)+'</b> · รายจ่าย <b>'+baht(f.expense)+'</b> · กำไรสุทธิ <b>'+((f.income-f.expense)<0?'−':'')+baht(Math.abs(f.income-f.expense))+'</b>');
+    warns.push('ตัวเลขนี้จะถูกบันทึกเป็นสถิติของวัน ถ้าหลังปิดยอดมีรายการเปลี่ยน ต้องปิดยอดใหม่อีกครั้ง');
+    if(f.open>0)warns.push('<b>คำเตือน:</b> ยังมี '+f.open+' ออเดอร์ ('+baht(f.openAmt)+') ที่ยังไม่ชำระ ยอดนี้จะไม่นับเป็นรายรับ');
+    if(c)warns.push('วันนี้เคยปิดยอดแล้ว การปิดใหม่จะทับตัวเลขเดิม');
+  }else{
+    warns.push('จะลบสถิติปิดยอดของวันที่ <b>'+esc(dayLabel(k))+'</b> (เงินสดที่นับและหมายเหตุที่บันทึกไว้จะหายไป)');
+    warns.push('ออเดอร์และรายจ่ายไม่ถูกลบ ปิดยอดใหม่ได้ภายหลัง');
+  }
+  box.innerHTML='<h3 id="cfm-t">'+(two?'ยืนยันอีกครั้ง (2/2)':'ยืนยันการ'+(close?'ปิดยอด':'ยกเลิกการปิดยอด')+' (1/2)')+'</h3>'+
+    (two?'<p class="note warn" role="status"><b>นี่คือการยืนยันครั้งสุดท้าย</b> ตรวจตัวเลขอีกรอบ แล้วกดปุ่มสีแดงเพื่อดำเนินการ</p>':'')+
+    '<ul class="clr-list">'+warns.map(w=>'<li>'+w+'</li>').join('')+'</ul>'+
+    '<div class="clr-btns"><button type="button" class="btn" data-act="cfm-cancel">ยกเลิก</button>'+(two?'<button type="button" class="btn danger" data-act="cfm-go">'+(close?'ยืนยัน ปิดยอดเลย':'ยืนยัน ยกเลิกการปิดยอด')+'</button>':'<button type="button" class="btn primary" data-act="cfm-next">ถัดไป (1/2)</button>')+'</div>';
+}
 function renderClosing(){
   const k=S.cdate,f=dayFigures(k),c=S.closings.find(x=>x.date===k),today=dayKey(Date.now());
   const dEl=$('#c-date');if(dEl.value!==k)dEl.value=k;dEl.max=today;
@@ -1548,8 +1587,9 @@ function renderClosing(){
   $('#cl-msg').innerHTML=msgs.join('');
   $('#cl-badge').innerHTML=c?'<span class="pill st-paid">ปิดยอดแล้ว</span>':'<span class="pill st-new">ยังไม่ปิดยอด</span>';
   const btn=$('#cl-btn');
-  btn.textContent=c?'ปิดยอดใหม่ (อัปเดต)':(S.armed==='close:'+k?'แตะอีกครั้งเพื่อปิดยอดทั้งที่มีออเดอร์ค้าง':'ปิดยอด '+dayLabel(k));
-  const u=$('#cl-undo');u.hidden=!c;u.textContent=S.armed==='cl-undo:'+k?'แตะอีกครั้งเพื่อยกเลิกการปิดยอด':'ยกเลิกการปิดยอด';
+  btn.textContent=c?'ปิดยอดใหม่ (อัปเดต)':'ปิดยอด '+dayLabel(k);
+  const u=$('#cl-undo');u.hidden=!c;u.textContent='ยกเลิกการปิดยอด';
+  renderClConfirm(k,c,f);
   const hist=S.closings.slice(0,10);
   $('#cl-list').innerHTML=hist.length?'<div class="cl-hist"><h4>ปิดยอดย้อนหลัง</h4><div class="tblwrap"><table class="tbl"><thead><tr><th>วันที่</th><th>รายรับ</th><th>รายจ่าย</th><th>สุทธิ</th><th>เงินสดเกิน/ขาด</th></tr></thead><tbody>'+hist.map(x=>{
     const dif=x.cash==null?'-':(()=>{const d=x.cash-x.cnt;return Math.abs(d)<0.005?'ตรง':(d>0?'+':'−')+baht(Math.abs(d));})();
@@ -1558,7 +1598,6 @@ function renderClosing(){
 }
 async function closeDay(){
   const k=S.cdate,f=dayFigures(k),c=S.closings.find(x=>x.date===k);
-  if(!c&&f.open>0&&!arm('close:'+k))return;
   const cv=$('#c-cash').value.trim();
   const r=await sb.rpc('close_day',{p_date:k,p_cash:cv===''?null:num(cv),p_note:$('#c-note').value.trim()||null});
   if(r.error)throw r.error;
@@ -1599,7 +1638,29 @@ function renderSummary(){
   $('#exp-list').innerHTML=ex.length?ex.map(e=>'<div class="exp-row"><span class="d">'+dayLabel(e.date)+(e.demo?' · ตัวอย่าง':'')+'</span><span class="t">'+esc(e.cat||'อื่น ๆ')+(e.note?'<small>'+esc(e.note)+'</small>':'')+'</span><b>'+baht(e.amount)+'</b><button class="btn sm danger" data-act="exp-del" data-id="'+esc(e.id)+'" aria-label="ลบรายจ่าย">'+(S.armed==='exp:'+e.id?'แตะอีกครั้ง':'ลบ')+'</button></div>').join(''):'<p class="muted">ยังไม่มีรายจ่ายในช่วงนี้</p>';
   S.sm=sm;
 }
+function renderHotAdmin(){
+  const box=$('#hot-admin'),man=S.settings.hotMode==='manual',ord=(S.settings.hotOrder||[]).map(id=>S.menu.find(m=>m.id===id)).filter(Boolean);
+  let h='<h3>เมนูยอดฮิตที่หน้าหลัก</h3><p class="hint">กำหนดว่าเมนูไหนขึ้นเป็นอันดับ 1, 2, 3 ที่หน้าร้าน (สูงสุด 5 เมนู)</p>'+
+   '<div class="mode-seg" role="group" aria-label="โหมดเมนูยอดฮิต"><button type="button" data-act="hot-mode" data-k="auto" aria-pressed="'+!man+'">อัตโนมัติ</button><button type="button" data-act="hot-mode" data-k="manual" aria-pressed="'+man+'">กำหนดเอง</button></div>';
+  if(!man){h+='<p class="muted">อัตโนมัติ: เรียงตามยอดขายย้อนหลัง 30 วัน เมนูที่ยังไม่มียอดขายจะไม่ขึ้นอันดับ</p>';}
+  else{
+    h+='<ol class="hot-ed">'+(ord.length?ord.map((m,i)=>'<li><span class="hno">'+(i+1)+'</span><b>'+esc(m.name)+'</b>'+(m.available===false?'<span class="pill st-x">หมด (ลูกค้าไม่เห็น)</span>':'')+
+      '<span class="hbtn"><button type="button" class="btn sm" data-act="hot-up" data-i="'+i+'" aria-label="ขยับขึ้น"'+(i===0?' disabled':'')+'>↑</button><button type="button" class="btn sm" data-act="hot-down" data-i="'+i+'" aria-label="ขยับลง"'+(i===ord.length-1?' disabled':'')+'>↓</button><button type="button" class="btn sm danger" data-act="hot-del" data-i="'+i+'" aria-label="เอาออก">เอาออก</button></span></li>').join(''):'<li class="muted">ยังไม่ได้เลือกเมนู ลูกค้าจะเห็นเมนูตามยอดขายอัตโนมัติ</li>')+'</ol>';
+    const rest=S.menu.filter(m=>!ord.some(o=>o.id===m.id));
+    if(ord.length<5&&rest.length)h+='<div class="hot-add"><label for="hot-pick" class="sr-only">เลือกเมนูที่จะเพิ่ม</label><select id="hot-pick">'+rest.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>').join('')+'</select><button type="button" class="btn primary sm" data-act="hot-add">เพิ่มเข้ารายการ</button></div>';
+    else if(ord.length>=5)h+='<p class="hint">ครบ 5 เมนูแล้ว เอาออกก่อนถ้าจะเพิ่มเมนูอื่น</p>';
+  }
+  box.innerHTML=h;
+}
+async function saveHot(mode,order){
+  await guarded('hot',async()=>{
+    ok(await sb.from('settings').update({hot_mode:mode,hot_order:order,updated_at:new Date().toISOString()}).eq('id',1));
+    S.settings.hotMode=mode;S.settings.hotOrder=order;renderHotAdmin();renderPos();toast('บันทึกเมนูยอดฮิตแล้ว');
+  });
+}
+function hotOrderNow(){return (S.settings.hotOrder||[]).filter(id=>S.menu.some(m=>m.id===id));}
 function renderMenuAdmin(){
+  renderHotAdmin();
   const box=$('#menu-admin');
   if(!S.menu.length){box.innerHTML='<p class="empty" style="grid-column:1/-1">'+(S.fresh.menu?'ยังไม่มีเมนู กด “เพิ่มเมนู” เพื่อเริ่ม':'กำลังโหลดเมนู…')+'</p>';return;}
   box.innerHTML=S.menu.map(m=>{const id=esc(m.id),on=m.available!==false;
@@ -1993,8 +2054,11 @@ document.addEventListener('click',ev=>{
     case 'o-paid':patchOrder(id,{paid:true,paidAt:Date.now()});break;
     case 'o-cancel':if(arm('cancel:'+id))patchOrder(id,{status:'cancelled',cancelledAt:Date.now()});else renderOrders();break;
     case 'range':S.range=k;renderSummary();break;
-    case 'close-day':guarded('close',closeDay);break;
-    case 'close-undo':if(arm('cl-undo:'+S.cdate))guarded('cl-undo',undoClose);else renderSummary();break;
+    case 'close-day':S.cfm={kind:'close',step:1,k:S.cdate};renderClosing();break;
+    case 'close-undo':S.cfm={kind:'undo',step:1,k:S.cdate};renderClosing();break;
+    case 'cfm-cancel':S.cfm=null;renderClosing();break;
+    case 'cfm-next':if(S.cfm){S.cfm.step=2;renderClosing();}break;
+    case 'cfm-go':{const c=S.cfm;S.cfm=null;renderClosing();if(c&&c.k===S.cdate)guarded(c.kind==='close'?'close':'cl-undo',c.kind==='close'?closeDay:undoClose);break;}
     case 'cl-pick':S.cdate=k;renderSummary();break;
     case 'lang-open':toggleLangMenu();break;
     case 'lang':setLang(k);break;
@@ -2008,6 +2072,10 @@ document.addEventListener('click',ev=>{
     case 'exp-del':if(arm('exp:'+id))guarded('x:'+id,()=>deleteExpense(id));else renderSummary();break;
     case 'demo-clear':clearDemo().then(()=>sched());break;
     case 'menu-new':openMenuSheet(null);break;
+    case 'hot-mode':{if(k==='manual'){let o=hotOrderNow();if(!o.length){const t=(S.popular||{});o=S.menu.filter(m=>m.available!==false&&t[m.id]>0).sort((a,b)=>t[b.id]-t[a.id]).slice(0,5).map(m=>m.id);}saveHot('manual',o);}else saveHot('auto',hotOrderNow());break;}
+    case 'hot-up':case 'hot-down':{const o=hotOrderNow(),i=num(b.dataset.i),j=a==='hot-up'?i-1:i+1;if(j<0||j>=o.length)break;const t=o[i];o[i]=o[j];o[j]=t;saveHot('manual',o);break;}
+    case 'hot-del':{const o=hotOrderNow();o.splice(num(b.dataset.i),1);saveHot('manual',o);break;}
+    case 'hot-add':{const o=hotOrderNow(),v=$('#hot-pick')&&$('#hot-pick').value;if(v&&o.length<5&&o.indexOf(v)<0){o.push(v);saveHot('manual',o);}break;}
     case 'menu-edit':openMenuSheet(id);break;
     case 'menu-close':closeMenuSheet();break;
     case 'menu-del':if(arm('mdel')){const mid=S.editId;guarded('m:'+mid,()=>deleteMenu(mid));}else $('#mf-del').textContent='แตะอีกครั้งเพื่อลบ';break;
@@ -2067,7 +2135,7 @@ function mapExp(r){return {id:r.id,date:r.date,cat:r.cat,amount:num(r.amount),no
 const later=(()=>{const t={};return (k,fn)=>{clearTimeout(t[k]);t[k]=setTimeout(fn,300);};})();
 function ok(res){if(res.error)throw res.error;return res.data;}
 async function loadMenu(){S.menu=ok(await sb.from('menu').select('*').order('sort').order('created_at')).map(mapMenu);S.loaded.menu=S.fresh.menu=true;sched();}
-async function loadSettings(){const d=ok(await sb.from('settings').select('*').eq('id',1).maybeSingle());S.settings=d?{name:d.name,tagline:d.tagline,promptpay:d.promptpay,i18n:(d.i18n&&typeof d.i18n==='object')?d.i18n:{}}:{};S.loaded.settings=S.fresh.settings=true;sched();}
+async function loadSettings(){const d=ok(await sb.from('settings').select('*').eq('id',1).maybeSingle());S.settings=d?{hotMode:d.hot_mode==='manual'?'manual':'auto',hotOrder:Array.isArray(d.hot_order)?d.hot_order:[],name:d.name,tagline:d.tagline,promptpay:d.promptpay,i18n:(d.i18n&&typeof d.i18n==='object')?d.i18n:{}}:{};S.loaded.settings=S.fresh.settings=true;sched();}
 async function loadPopular(){const r=await sb.rpc('popular_menu',{p_days:30});if(r.error)return;const m={};(r.data||[]).forEach(x=>{m[x.menu_id]=num(x.sold);});S.popular=m;sched();}
 async function loadOrders(){if(!S.canAdmin)return;S.orders=ok(await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(1000)).map(mapOrder);if(S.omode==='past')mergeHist();S.loaded.orders=S.fresh.orders=true;sched();}
 function mapClosing(r){return {date:r.biz_date,income:num(r.income),cnt:num(r.income_counter),qr:num(r.income_qr),expense:num(r.expense),net:num(r.net),paidN:num(r.orders_paid),open:num(r.orders_open),cash:r.cash_counted==null?null:num(r.cash_counted),note:r.note||'',by:r.closed_by_email||'',closedAt:tms(r.closed_at)};}
