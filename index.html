@@ -584,8 +584,8 @@ input::placeholder{color:var(--ink-2);opacity:.7}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* ---------- การ์ดออเดอร์ (หลังบ้าน) แยกสีตามสถานะ ---------- */
 .ph-wait{--ph:var(--st-y);--ph-bg:var(--warn-bg);--ph-ink:var(--warn);--ph-on:#3A2800}
-.ph-go,.ph-making{--ph:var(--accent);--ph-bg:var(--good-bg);--ph-ink:var(--good);--ph-on:var(--on-accent)}
-.ph-ready{--ph:var(--info);--ph-bg:var(--info-bg);--ph-ink:var(--info);--ph-on:var(--bg)}
+.ph-go,.ph-ready{--ph:var(--accent);--ph-bg:var(--good-bg);--ph-ink:var(--good);--ph-on:var(--on-accent)}
+.ph-making{--ph:var(--info);--ph-bg:var(--info-bg);--ph-ink:var(--info);--ph-on:var(--bg)}
 .ph-done{--ph:var(--hdr);--ph-bg:var(--surface-2);--ph-ink:var(--ink);--ph-on:var(--hdr-ink)}
 .ph-x{--ph:var(--ink-2);--ph-bg:var(--surface-2);--ph-ink:var(--ink-2);--ph-on:var(--bg)}
 .ord{padding:0 0 14px;gap:10px;overflow:hidden;border:1px solid var(--line);border-left:7px solid var(--ph)}
@@ -621,6 +621,10 @@ input::placeholder{color:var(--ink-2);opacity:.7}
 .btn.big.hand{background:var(--hdr);color:var(--hdr-ink)}
 .btn.ghost{background:transparent;border-style:dashed}
 .ord-main{display:grid}
+.ord-fade{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.ord-fade i{display:block;height:100%;width:100%;border-radius:99px;background:var(--st-y);transform-origin:left;animation:ordfade 5s linear forwards;animation-delay:var(--dl,0s)}
+@keyframes ordfade{to{width:0}}
+.ord-fadetx{font-size:.8rem;color:var(--ink-2);margin-top:-4px}
 .ph-done.ord,.ph-x.ord{opacity:.9}
 .ord-grp{grid-column:1/-1;display:grid;gap:10px}
 .ord-grp h3{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0 0;font:600 1.05rem var(--display);color:var(--ph-ink)}
@@ -637,7 +641,7 @@ input::placeholder{color:var(--ink-2);opacity:.7}
 .mode-seg button{display:inline-flex;align-items:center;gap:6px}
 .mode-seg button svg{width:16px;height:16px}
 @media (prefers-reduced-motion:no-preference){.ph-making .ph-ico{animation:ordpulse 1.8s ease-in-out infinite}}
-@keyframes ordpulse{0%,100%{box-shadow:0 0 0 0 rgb(76 195 138 / .5)}60%{box-shadow:0 0 0 9px rgb(76 195 138 / 0)}}
+@keyframes ordpulse{0%,100%{box-shadow:0 0 0 0 rgb(80 140 240 / .55)}60%{box-shadow:0 0 0 9px rgb(80 140 240 / 0)}}
 .trbox{border:1px dashed var(--line-2);border-radius:12px;padding:8px 10px;margin:8px 0}
 .trbox summary{cursor:pointer;font-weight:600;color:var(--ink-2)}
 .trbox fieldset{border:0;padding:0;margin:8px 0 0;display:grid;gap:6px}
@@ -763,7 +767,8 @@ input::placeholder{color:var(--ink-2);opacity:.7}
         <ul class="ord-legend" aria-label="ความหมายของสี">
           <li class="ph-wait"><span class="lg-i" data-ic="coin"></span>รอชำระเงิน<b class="lg-n" id="lg-wait"></b></li>
           <li class="ph-go"><span class="lg-i" data-ic="check"></span>ชำระแล้ว<b class="lg-n" id="lg-go"></b></li>
-          <li class="ph-ready"><span class="lg-i" data-ic="box"></span>ผลิตเสร็จแล้ว<b class="lg-n" id="lg-ready"></b></li>
+          <li class="ph-making"><span class="lg-i" data-ic="timer"></span>กำลังทำ<b class="lg-n" id="lg-making"></b></li>
+          <li class="ph-ready"><span class="lg-i" data-ic="box"></span>ทำสำเร็จแล้ว<b class="lg-n" id="lg-ready"></b></li>
           <li class="ph-done"><span class="lg-i" data-ic="bag"></span>ถึงมือลูกค้า<b class="lg-n" id="lg-done"></b></li>
         </ul>
         <div id="ord-list" class="ord-list"></div>
@@ -1219,7 +1224,7 @@ function qrSvg(text){
 }
 
 /* ================= state ================= */
-const S={db:null,dbState:'pending',canAdmin:null,canWrite:null,dl:null,
+const S={fade:{},db:null,dbState:'pending',canAdmin:null,canWrite:null,dl:null,
   view:'pos',tab:'orders',menu:[],orders:[],expenses:[],settings:{},
   loaded:{menu:false,orders:false,expenses:false,settings:false},fresh:{menu:false,orders:false,expenses:false,settings:false},
   cart:{},cartOpen:false,last:null,placing:false,ordFilter:'active',omode:'today',hdate:'',histRows:[],clrOpen:false,clearing:false,hLoading:false,range:'7',tableView:false,
@@ -1529,7 +1534,7 @@ function phaseOf(o){
 }
 const PHASE={
   wait:{t:'รอชำระเงิน',ic:'coin'},go:{t:'ชำระแล้ว · พร้อมทำ',ic:'check'},making:{t:'กำลังทำ',ic:'timer'},
-  ready:{t:'ผลิตเสร็จแล้ว',ic:'box'},done:{t:'ถึงมือลูกค้าแล้ว',ic:'bag'},x:{t:'ยกเลิกแล้ว',ic:'x'}
+  ready:{t:'ทำสำเร็จแล้ว',ic:'box'},done:{t:'ถึงมือลูกค้าแล้ว',ic:'bag'},x:{t:'ยกเลิกแล้ว',ic:'x'}
 };
 function phaseSub(o,ph){
   if(ph==='wait'){
@@ -1544,7 +1549,7 @@ function stepperHtml(o,ph){
   if(ph==='x')return '';
   const done=o.status==='done',ready=o.status==='ready'||done,making=o.status==='making';
   const st=[o.paid?'d':'c', ready?'d':making?'c':(o.paid?'c':'t'), ready?'d':'t', done?'d':(ready?'c':'t')];
-  const L=[['จ่ายเงิน','coin'],['ทำ','timer'],['ผลิตเสร็จ','box'],['ส่งมอบ','bag']];
+  const L=[['จ่ายเงิน','coin'],['ทำ','timer'],['ทำสำเร็จ','box'],['ส่งมอบ','bag']];
   return '<ol class="stp" aria-label="ความคืบหน้า">'+L.map((x,i)=>'<li class="'+st[i]+'"'+(st[i]==='c'?' aria-current="step"':'')+'><span class="stp-i">'+(st[i]==='d'?OI.tick:OI[x[1]])+'</span><span class="stp-t">'+x[0]+'</span></li>').join('')+'</ol>';
 }
 function orderCard(o){
@@ -1558,20 +1563,23 @@ function orderCard(o){
       if(o.status==='new')more+='<button class="btn sm ghost" data-act="o-next" data-id="'+id+'">เริ่มทำก่อน (ยังไม่ชำระ)</button>';
       else more+='<button class="btn sm" data-act="o-next" data-id="'+id+'">'+(o.status==='making'?'ทำเสร็จแล้ว':'รับเงิน + ส่งมอบแล้ว')+'</button>';
     }else if(ph==='go')main='<button class="btn big go" data-act="o-next" data-id="'+id+'">'+OI.play+'เริ่มทำ</button>';
-    else if(ph==='making')main='<button class="btn big made" data-act="o-next" data-id="'+id+'">'+OI.box+'ผลิตเสร็จแล้ว</button>';
+    else if(ph==='making')main='<button class="btn big made" data-act="o-next" data-id="'+id+'">'+OI.box+'ทำสำเร็จแล้ว</button>';
     else if(ph==='ready')main='<button class="btn big hand" data-act="o-next" data-id="'+id+'">'+OI.bag+'ลูกค้ารับของแล้ว</button>';
     more+='<button class="btn sm danger" data-act="o-cancel" data-id="'+id+'">'+(S.armed==='cancel:'+o.id?'แตะอีกครั้งเพื่อยกเลิก':'ยกเลิกออเดอร์')+'</button>';
   }
   if(canReceipt(o))more+='<button class="btn sm" data-act="rc-open" data-id="'+id+'">ใบเสร็จ</button>';
   let extra='';
   if(live&&!o.paid&&o.pay==='qr'&&!claimed)extra=expLeft(o)>0?'<span class="pill st-making">QR เหลือ '+mmss(expLeft(o))+'</span>':'<span class="pill st-x">QR หมดเวลา</span>';
-  const sub=phaseSub(o,ph)+(ph==='ready'?q3(o.no):'');
+  const fd=ph==='done'&&fading(o),sub=fd?'ส่งมอบแล้ว · กำลังเก็บออกจากคิว':phaseSub(o,ph)+(ph==='ready'?q3(o.no):'');
+  const fadeH=fd?'<div class="ord-fade" role="timer" aria-label="ลบออกจากคิวใน 5 วินาที"><i style="--dl:-'+Math.max(0,(FADE_MS-(num(S.fade[o.id])-Date.now()))/1000).toFixed(2)+'s"></i></div>':'';
   return '<article class="ord ph-'+ph+'"><header class="ord-head"><span class="ph-ico">'+OI[P.ic]+'</span><div class="ph-tx"><b class="ph-t">'+P.t+'</b><small class="ph-s">'+esc(sub)+'</small></div><span class="qno">#'+q3(o.no)+'</span></header>'+
     '<div class="ord-top2">'+(nm?'<span class="ord-name">'+esc(nm)+'</span>':'')+(num(o.round)>1?'<span class="pill st-done">รอบ '+num(o.round)+'</span>':'')+(o.demo?'<span class="pill st-done">ตัวอย่าง</span>':'')+'<span class="ord-time">'+whenLabel(num(o.createdAt))+'</span></div>'+
     '<ul class="ord-items2">'+items+'</ul>'+stepperHtml(o,ph)+timingHtml(o)+
     '<div class="ord-mid"><b>'+baht(o.total)+'</b><span class="pill st-done">'+(PAY[o.pay]||'ชำระที่ร้าน')+'</span>'+extra+'</div>'+
-    (main?'<div class="ord-main">'+main+'</div>':'')+(more?'<div class="ord-act">'+more+'</div>':'')+'</article>';
+    fadeH+(main?'<div class="ord-main">'+main+'</div>':'')+(more?'<div class="ord-act">'+more+'</div>':'')+'</article>';
 }
+const FADE_MS=5000;
+const fading=o=>o.status==='done'&&num(S.fade[o.id])>Date.now();
 const isActiveO=o=>['new','making','ready'].indexOf(o.status)>=0||!o.status;
 function ordBase(){
   const t=dayKey(Date.now());
@@ -1582,6 +1590,7 @@ function clearable(){return ordBase().filter(o=>!isActiveO(o));}
 function renderOrders(){
   const past=S.omode==='past',base=ordBase();
   const act=S.orders.filter(o=>!o.clearedAt&&isActiveO(o));
+  const actF=act.concat(S.orders.filter(o=>!o.clearedAt&&fading(o)));
   const cnt=k=>base.filter(o=>o.status===k).length;
   let f=S.ordFilter;if(past&&f==='active')f='all';
   $('#c-active').textContent=act.length;
@@ -1594,22 +1603,22 @@ function renderOrders(){
     const paid=base.filter(o=>o.paid&&o.status!=='cancelled');
     $('#h-sum').textContent=S.hLoading?'กำลังโหลด…':dayLabel(S.hdate)+' · '+base.length+' ออเดอร์ · รับเงินแล้ว '+paid.length+' ออเดอร์ รวม '+baht(paid.reduce((a,o)=>a+num(o.total),0));
   }
-  const pc={wait:0,go:0,ready:0,done:0};base.forEach(o=>{const k=phaseOf(o);if(k==='making')pc.go++;else if(pc[k]!=null)pc[k]++;});
+  const pc={wait:0,go:0,making:0,ready:0,done:0};base.forEach(o=>{const k=phaseOf(o);if(pc[k]!=null)pc[k]++;});
   Object.keys(pc).forEach(k=>{const e=$('#lg-'+k);if(e)e.textContent=pc[k];});
   document.querySelectorAll('.lg-i').forEach(e=>{if(!e.firstChild)e.innerHTML=OI[e.dataset.ic]||'';});
   renderClrConfirm();
   const chips=past?[['all','ทั้งหมด',base.length],['done','เสร็จสิ้น',cnt('done')],['cancelled','ยกเลิก',cnt('cancelled')],['active','ยังค้าง',base.filter(isActiveO).length]]
     :[['active','ต้องทำ',act.length],['done','เสร็จสิ้น',cnt('done')],['cancelled','ยกเลิก',cnt('cancelled')],['all','ทั้งหมด',base.length]];
   $('#ord-chips').innerHTML=chips.map(c=>'<button class="chip" data-act="ord-filter" data-k="'+c[0]+'" aria-pressed="'+(f===c[0])+'">'+c[1]+' <span class="n">'+c[2]+'</span></button>').join('');
-  const pool=f==='active'&&!past?act:base;
-  let list=f==='active'?pool.filter(isActiveO).sort((a,b)=>(isClaimed(a)?0:1)-(isClaimed(b)?0:1)||num(a.createdAt)-num(b.createdAt)):pool.filter(o=>f==='all'||o.status===f);
+  const pool=f==='active'&&!past?actF:base;
+  let list=f==='active'?pool.filter(o=>isActiveO(o)||fading(o)).sort((a,b)=>(isClaimed(a)?0:1)-(isClaimed(b)?0:1)||num(a.createdAt)-num(b.createdAt)):pool.filter(o=>f==='all'||o.status===f);
   list=list.slice(0,f==='active'?200:100);
   const grp=(f==='active'&&!past&&list.length)?groupedHtml(list):null;
   $('#ord-list').innerHTML=list.length?(grp||list.map(orderCard).join('')):'<p class="empty" style="grid-column:1/-1">'+(past?(S.hLoading?'กำลังโหลดออเดอร์…':'ไม่มีออเดอร์ในวันนี้หรือหมวดนี้'):f==='active'?(S.fresh.orders?'ยังไม่มีออเดอร์ที่ต้องทำ ออเดอร์ใหม่จากหน้าร้านจะขึ้นที่นี่ทันที':'กำลังโหลดออเดอร์…'):'ไม่มีรายการในหมวดนี้')+'</p>';
 }
 function groupedHtml(list){
-  const G=[['go','พร้อมทำ','ชำระแล้ว ลงมือทำได้เลย','check'],['making','กำลังทำ','กดปุ่มเมื่อผลิตเสร็จ','timer'],['ready','ผลิตเสร็จ รอลูกค้ารับ','เรียกคิวให้ลูกค้ามารับ','box'],['wait','รอรับเงิน','ยังไม่ต้องทำจนกว่าจะรับเงิน','coin']];
-  const by={go:[],making:[],ready:[],wait:[]};list.forEach(o=>{const k=phaseOf(o);if(by[k])by[k].push(o);});
+  const G=[['go','พร้อมทำ','ชำระแล้ว ลงมือทำได้เลย','check'],['making','กำลังทำ','กดปุ่มเมื่อทำสำเร็จ','timer'],['ready','ทำสำเร็จ รอลูกค้ารับ','เรียกคิวให้ลูกค้ามารับ','box'],['wait','รอรับเงิน','ยังไม่ต้องทำจนกว่าจะรับเงิน','coin']];
+  const by={go:[],making:[],ready:[],wait:[]};list.forEach(o=>{let k=phaseOf(o);if(k==='done'&&fading(o))k='ready';if(by[k])by[k].push(o);});
   return G.filter(g=>by[g[0]].length).map(g=>'<section class="ord-grp ph-'+g[0]+'" aria-label="'+g[1]+'"><h3>'+OI[g[3]]+g[1]+'<span class="n">'+by[g[0]].length+'</span><small>'+g[2]+'</small></h3><div class="ord-grp-list">'+by[g[0]].map(orderCard).join('')+'</div></section>').join('');
 }
 function renderClrConfirm(){
@@ -2166,7 +2175,7 @@ document.addEventListener('click',ev=>{
     case 'clr-open':S.clrOpen=true;renderOrders();$('#clr-confirm').scrollIntoView({block:'nearest'});break;
     case 'clr-cancel':S.clrOpen=false;renderOrders();break;
     case 'clr-do':clearOrders();break;
-    case 'o-next':{const o=S.orders.find(x=>x.id===id);if(!o)break;const flow={new:'making',making:'ready',ready:'done'};const p={status:flow[o.status]},tf={new:'startedAt',making:'readyAt',ready:'doneAt'}[o.status];if(tf)p[tf]=Date.now();if(o.status==='ready'&&!o.paid){p.paid=true;p.paidAt=Date.now();}patchOrder(id,p);break;}
+    case 'o-next':{const o=S.orders.find(x=>x.id===id);if(!o)break;const flow={new:'making',making:'ready',ready:'done'};if(o.status==='ready'){const until=Date.now()+FADE_MS;S.fade[id]=until;setTimeout(()=>{if(S.fade[id]===until){delete S.fade[id];renderOrders();}},FADE_MS+60);}const p={status:flow[o.status]},tf={new:'startedAt',making:'readyAt',ready:'doneAt'}[o.status];if(tf)p[tf]=Date.now();if(o.status==='ready'&&!o.paid){p.paid=true;p.paidAt=Date.now();}patchOrder(id,p);break;}
     case 'o-paid':patchOrder(id,{paid:true,paidAt:Date.now()});break;
     case 'o-cancel':if(arm('cancel:'+id))patchOrder(id,{status:'cancelled',cancelledAt:Date.now()});else renderOrders();break;
     case 'range':S.range=k;renderSummary();break;
