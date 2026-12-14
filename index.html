@@ -19,6 +19,7 @@
   --income:#1B7A4A; --expense:#D97706; --c3:#2563C9; --c7:#B8338A; --on-c3:#FFFFFF; --on-c7:#FFFFFF;
   --good:#0A6B27; --good-bg:#DDF3E3; --warn:#7A4E00; --warn-bg:#FFEFC7; --bad:#B3262B; --bad-bg:#FBE0E0;
   --tip-bg:#10281B; --tip-fg:#FFFFFF;
+  --info:#1D55B8; --info-bg:#DDE9FB; --st-y:#E3A008;
   --font:"IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif;
   --display:"Mitr","IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif;
 }
@@ -30,7 +31,7 @@
     --hdr:#0E3B26; --hdr-ink:#EFFAF3; --hdr-dim:#A5D2B7; --dot:rgb(255 255 255 / .1);
     --income:#38A870; --expense:#D9822B; --c3:#5C93F0; --c7:#E0629F; --on-c3:#0B1330; --on-c7:#0B1330;
     --good:#58D07A; --good-bg:#12361F; --warn:#FFC857; --warn-bg:#3A2D0B; --bad:#FF8A8A; --bad-bg:#3E1618;
-    --tip-bg:#E5F4EA; --tip-fg:#09170F;
+    --tip-bg:#E5F4EA; --tip-fg:#09170F; --info:#8DB4FF; --info-bg:#132746; --st-y:#FFC857;
     color-scheme:dark;
   }
 }
@@ -41,7 +42,7 @@
   --hdr:#0E3B26; --hdr-ink:#EFFAF3; --hdr-dim:#A5D2B7; --dot:rgb(255 255 255 / .1);
   --income:#38A870; --expense:#D9822B; --c3:#5C93F0; --c7:#E0629F; --on-c3:#0B1330; --on-c7:#0B1330;
   --good:#58D07A; --good-bg:#12361F; --warn:#FFC857; --warn-bg:#3A2D0B; --bad:#FF8A8A; --bad-bg:#3E1618;
-  --tip-bg:#E5F4EA; --tip-fg:#09170F;
+  --tip-bg:#E5F4EA; --tip-fg:#09170F; --info:#8DB4FF; --info-bg:#132746; --st-y:#FFC857;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -581,6 +582,62 @@ input::placeholder{color:var(--ink-2);opacity:.7}
 .hot-ed .btn[disabled]{opacity:.4}
 .hot-add{display:flex;gap:8px;flex-wrap:wrap}.hot-add select{flex:1;min-width:0;min-height:44px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* ---------- การ์ดออเดอร์ (หลังบ้าน) แยกสีตามสถานะ ---------- */
+.ph-wait{--ph:var(--st-y);--ph-bg:var(--warn-bg);--ph-ink:var(--warn);--ph-on:#3A2800}
+.ph-go,.ph-making{--ph:var(--accent);--ph-bg:var(--good-bg);--ph-ink:var(--good);--ph-on:var(--on-accent)}
+.ph-ready{--ph:var(--info);--ph-bg:var(--info-bg);--ph-ink:var(--info);--ph-on:var(--bg)}
+.ph-done{--ph:var(--hdr);--ph-bg:var(--surface-2);--ph-ink:var(--ink);--ph-on:var(--hdr-ink)}
+.ph-x{--ph:var(--ink-2);--ph-bg:var(--surface-2);--ph-ink:var(--ink-2);--ph-on:var(--bg)}
+.ord{padding:0 0 14px;gap:10px;overflow:hidden;border:1px solid var(--line);border-left:7px solid var(--ph)}
+.ord>:not(.ord-head){margin-inline:14px}
+.ord-head{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--ph-bg);color:var(--ph-ink)}
+.ph-ico{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--ph);color:var(--ph-on)}
+.ph-ico svg{width:24px;height:24px}
+.ph-tx{min-width:0;flex:1;display:grid;gap:1px}
+.ph-t{font:600 1.08rem/1.25 var(--display)}
+.ph-s{font-size:.82rem;opacity:.92;line-height:1.35}
+.ord-head .qno{font:700 1.7rem/1 var(--display);color:var(--ph-ink)}
+.ord-top2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ord-items2{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ord-items2 li{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;border-radius:12px;background:var(--surface-2)}
+.it-art{flex:none;width:42px;height:42px;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:var(--surface)}
+.it-art svg,.it-art img{width:100%;height:100%;object-fit:cover}
+.it-q{font:700 1.3rem/1 var(--display);min-width:2.3ch}
+.it-n{font-weight:600;font-size:1.02rem;min-width:0;overflow-wrap:anywhere}
+.stp{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr)}
+.stp li{position:relative;display:grid;justify-items:center;gap:4px;font-size:.72rem;color:var(--ink-2);text-align:center}
+.stp li:not(:first-child)::before{content:"";position:absolute;top:14px;right:50%;width:100%;height:3px;background:var(--line-2)}
+.stp li.d::before,.stp li.c::before{background:var(--ph)}
+.stp-i{position:relative;z-index:1;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:2px solid var(--line-2)}
+.stp-i svg{width:16px;height:16px}
+.stp li.d .stp-i{background:var(--ph);border-color:var(--ph);color:var(--ph-on)}
+.stp li.c .stp-i{border-color:var(--ph);background:var(--ph-bg);color:var(--ph-ink)}
+.stp li.c{color:var(--ink);font-weight:700}
+.btn.big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border:0;border-radius:14px;font:700 1.05rem var(--font)}
+.btn.big svg{width:22px;height:22px;flex:none}
+.btn.big.pay{background:var(--st-y);color:#3A2800}
+.btn.big.go{background:var(--accent);color:var(--on-accent)}
+.btn.big.made{background:var(--info);color:var(--bg)}
+.btn.big.hand{background:var(--hdr);color:var(--hdr-ink)}
+.btn.ghost{background:transparent;border-style:dashed}
+.ord-main{display:grid}
+.ph-done.ord,.ph-x.ord{opacity:.9}
+.ord-grp{grid-column:1/-1;display:grid;gap:10px}
+.ord-grp h3{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0 0;font:600 1.05rem var(--display);color:var(--ph-ink)}
+.ord-grp h3>svg{width:22px;height:22px}
+.ord-grp h3 .n{min-width:24px;height:24px;padding:0 8px;border-radius:99px;display:inline-grid;place-items:center;background:var(--ph);color:var(--ph-on);font:700 .8rem var(--font)}
+.ord-grp h3 small{flex-basis:100%;font:400 .8rem var(--font);color:var(--ink-2)}
+.ord-grp-list{display:grid;gap:12px}
+@media (min-width:700px){.ord-grp-list{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}}
+.ord-legend{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.ord-legend li{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:99px;background:var(--ph-bg);color:var(--ph-ink);font-size:.78rem;font-weight:600}
+.lg-i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--ph);color:var(--ph-on)}
+.lg-i svg{width:13px;height:13px}
+.lg-n{margin-left:2px;font-weight:700}
+.mode-seg button{display:inline-flex;align-items:center;gap:6px}
+.mode-seg button svg{width:16px;height:16px}
+@media (prefers-reduced-motion:no-preference){.ph-making .ph-ico{animation:ordpulse 1.8s ease-in-out infinite}}
+@keyframes ordpulse{0%,100%{box-shadow:0 0 0 0 rgb(76 195 138 / .5)}60%{box-shadow:0 0 0 9px rgb(76 195 138 / 0)}}
 .trbox{border:1px dashed var(--line-2);border-radius:12px;padding:8px 10px;margin:8px 0}
 .trbox summary{cursor:pointer;font-weight:600;color:var(--ink-2)}
 .trbox fieldset{border:0;padding:0;margin:8px 0 0;display:grid;gap:6px}
@@ -692,8 +749,8 @@ input::placeholder{color:var(--ink-2);opacity:.7}
       <div id="p-orders" class="panel">
         <div class="ord-bar">
           <div class="mode-seg" role="group" aria-label="ช่วงเวลา">
-            <button type="button" data-act="ord-mode" data-k="today" id="om-today">วันนี้</button>
-            <button type="button" data-act="ord-mode" data-k="past" id="om-past">ดูย้อนหลัง</button>
+            <button type="button" data-act="ord-mode" data-k="today" id="om-today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>วันนี้</button>
+            <button type="button" data-act="ord-mode" data-k="past" id="om-past"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 108-8 8.5 8.5 0 00-6 2.5L4 8.5"/><path d="M4 4v4.5h4.5M12 8v4.2l2.8 1.8"/></svg>ดูย้อนหลัง</button>
           </div>
           <button type="button" class="btn" id="clr-open" data-act="clr-open">เคลียร์ออเดอร์วันนี้</button>
         </div>
@@ -703,6 +760,12 @@ input::placeholder{color:var(--ink-2);opacity:.7}
           <p class="muted" id="h-sum"></p>
         </div>
         <div class="chips" id="ord-chips" role="group" aria-label="กรองออเดอร์"></div>
+        <ul class="ord-legend" aria-label="ความหมายของสี">
+          <li class="ph-wait"><span class="lg-i" data-ic="coin"></span>รอชำระเงิน<b class="lg-n" id="lg-wait"></b></li>
+          <li class="ph-go"><span class="lg-i" data-ic="check"></span>ชำระแล้ว<b class="lg-n" id="lg-go"></b></li>
+          <li class="ph-ready"><span class="lg-i" data-ic="box"></span>ผลิตเสร็จแล้ว<b class="lg-n" id="lg-ready"></b></li>
+          <li class="ph-done"><span class="lg-i" data-ic="bag"></span>ถึงมือลูกค้า<b class="lg-n" id="lg-done"></b></li>
+        </ul>
         <div id="ord-list" class="ord-list"></div>
       </div>
 
@@ -1446,24 +1509,68 @@ function timingHtml(o){
   else if(o.status==='done'){if(s&&r)p.push('ทำ '+durTxt(r-s));if(d)p.push('ส่งมอบ '+hhmm(d));if(c&&d)p.push('สั่งจนรับ '+durTxt(d-c));}
   return p.length?'<p class="ord-timing">'+CLOCK_I+'<span>'+p.join(' · ')+'</span></p>':'';
 }
-function orderCard(o){
-  const st=ST[o.status]||ST.new,id=esc(o.id),live=['new','making','ready'].indexOf(o.status)>=0,claimed=isClaimed(o),nm=custName(o);
-  const items=(o.items||[]).map(i=>'<li><span>'+esc(i.name)+'</span><span>× '+num(i.qty)+'</span></li>').join('');
-  let act='';
-  if(live){
-    const nx={new:'เริ่มทำ',making:'ทำเสร็จ พร้อมรับ',ready:o.paid?'ลูกค้ารับของแล้ว':'รับเงิน + ลูกค้ารับของแล้ว'}[o.status];
-    const nextB='<button class="btn sm'+(claimed?'':' primary')+'" data-act="o-next" data-id="'+id+'">'+nx+'</button>';
-    const payB=o.paid?'':'<button class="btn sm'+(claimed?' primary':'')+'" data-act="o-paid" data-id="'+id+'">'+(claimed?'ยืนยันว่าเงินเข้าแล้ว':'รับเงินแล้ว')+'</button>';
-    act=(claimed?payB+nextB:nextB+payB)+'<button class="btn sm danger" data-act="o-cancel" data-id="'+id+'">'+(S.armed==='cancel:'+o.id?'แตะอีกครั้งเพื่อยกเลิก':'ยกเลิก')+'</button>';
+const OI={
+  coin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5v11M9.2 9.3h4.2a1.8 1.8 0 010 3.6h-2.8a1.8 1.8 0 000 3.6h4.4"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.2 9.5"/></svg>',
+  timer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.6M9.5 3h5"/></svg>',
+  box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8L12 3.5 20.5 8v8.5L12 21l-8.5-4.5z"/><path d="M3.5 8L12 12.5 20.5 8M12 12.5V21"/></svg>',
+  bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8.5h14l-1 11.5H6z"/><path d="M9 8.5a3 3 0 016 0M9.5 14.2l1.8 1.8 3.2-3.4"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
+  tick:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+};
+/* ขั้นของออเดอร์: wait=รอชำระ(เหลือง) ok=ชำระแล้วพร้อมทำ/กำลังทำ(เขียว) ready=ผลิตเสร็จ(ฟ้า) done=ถึงมือลูกค้า(เขียวเข้ม) */
+function phaseOf(o){
+  if(o.status==='cancelled')return 'x';
+  if(o.status==='done')return 'done';
+  if(!o.paid)return 'wait';
+  if(o.status==='ready')return 'ready';
+  return o.status==='making'?'making':'go';
+}
+const PHASE={
+  wait:{t:'รอชำระเงิน',ic:'coin'},go:{t:'ชำระแล้ว · พร้อมทำ',ic:'check'},making:{t:'กำลังทำ',ic:'timer'},
+  ready:{t:'ผลิตเสร็จแล้ว',ic:'box'},done:{t:'ถึงมือลูกค้าแล้ว',ic:'bag'},x:{t:'ยกเลิกแล้ว',ic:'x'}
+};
+function phaseSub(o,ph){
+  if(ph==='wait'){
+    if(isClaimed(o))return 'ลูกค้าแจ้งโอนแล้ว · ตรวจยอดก่อน แล้วกดยืนยัน';
+    if(o.status==='making')return 'กำลังทำอยู่ · ยังไม่ได้รับเงิน';
+    if(o.status==='ready')return 'ทำเสร็จแล้ว · รอรับเงินและส่งมอบ';
+    return 'ยังไม่ต้องทำ · รับเงินก่อน';
   }
-  if(canReceipt(o))act+='<button class="btn sm" data-act="rc-open" data-id="'+id+'">ใบเสร็จ</button>';
+  return {go:'ลงมือทำได้เลย',making:'กำลังทำอยู่ · กดเมื่อทำเสร็จ',ready:'รอลูกค้ามารับ · เรียกคิว #',done:'ลูกค้าได้รับของแล้ว',x:'ออเดอร์นี้ไม่ต้องทำ'}[ph];
+}
+function stepperHtml(o,ph){
+  if(ph==='x')return '';
+  const done=o.status==='done',ready=o.status==='ready'||done,making=o.status==='making';
+  const st=[o.paid?'d':'c', ready?'d':making?'c':(o.paid?'c':'t'), ready?'d':'t', done?'d':(ready?'c':'t')];
+  const L=[['จ่ายเงิน','coin'],['ทำ','timer'],['ผลิตเสร็จ','box'],['ส่งมอบ','bag']];
+  return '<ol class="stp" aria-label="ความคืบหน้า">'+L.map((x,i)=>'<li class="'+st[i]+'"'+(st[i]==='c'?' aria-current="step"':'')+'><span class="stp-i">'+(st[i]==='d'?OI.tick:OI[x[1]])+'</span><span class="stp-t">'+x[0]+'</span></li>').join('')+'</ol>';
+}
+function orderCard(o){
+  const id=esc(o.id),ph=phaseOf(o),P=PHASE[ph],live=['new','making','ready'].indexOf(o.status)>=0,claimed=isClaimed(o),nm=custName(o);
+  const items=(o.items||[]).map(i=>{const mm=(S.menu||[]).find(x=>x.id===i.id);return '<li><span class="it-art" aria-hidden="true">'+(mm?artHtml(mm):'')+'</span><b class="it-q">× '+num(i.qty)+'</b><span class="it-n">'+esc(itemName(i))+'</span></li>';}).join('');
+  let main='',more='';
+  if(live){
+    const payLbl=claimed?'ยืนยันว่าเงินเข้าแล้ว':'ได้รับเงินแล้ว';
+    if(ph==='wait'){
+      main='<button class="btn big pay" data-act="o-paid" data-id="'+id+'">'+OI.coin+payLbl+'</button>';
+      if(o.status==='new')more+='<button class="btn sm ghost" data-act="o-next" data-id="'+id+'">เริ่มทำก่อน (ยังไม่ชำระ)</button>';
+      else more+='<button class="btn sm" data-act="o-next" data-id="'+id+'">'+(o.status==='making'?'ทำเสร็จแล้ว':'รับเงิน + ส่งมอบแล้ว')+'</button>';
+    }else if(ph==='go')main='<button class="btn big go" data-act="o-next" data-id="'+id+'">'+OI.play+'เริ่มทำ</button>';
+    else if(ph==='making')main='<button class="btn big made" data-act="o-next" data-id="'+id+'">'+OI.box+'ผลิตเสร็จแล้ว</button>';
+    else if(ph==='ready')main='<button class="btn big hand" data-act="o-next" data-id="'+id+'">'+OI.bag+'ลูกค้ารับของแล้ว</button>';
+    more+='<button class="btn sm danger" data-act="o-cancel" data-id="'+id+'">'+(S.armed==='cancel:'+o.id?'แตะอีกครั้งเพื่อยกเลิก':'ยกเลิกออเดอร์')+'</button>';
+  }
+  if(canReceipt(o))more+='<button class="btn sm" data-act="rc-open" data-id="'+id+'">ใบเสร็จ</button>';
   let extra='';
-  if(claimed)extra='<span class="pill st-new">ลูกค้าแจ้งโอนแล้ว · ตรวจยอด</span>';
-  else if(live&&!o.paid&&o.pay==='qr')extra=expLeft(o)>0?'<span class="pill st-making">QR เหลือ '+mmss(expLeft(o))+'</span>':'<span class="pill st-x">QR หมดเวลา</span>';
-  return '<article class="ord"><div class="ord-top"><span class="qno">#'+q3(o.no)+'</span>'+(num(o.round)>1?'<span class="pill st-done">รอบ '+num(o.round)+'</span>':'')+(nm?'<span class="ord-name">'+esc(nm)+'</span>':'')+'<span class="pill '+st.c+'">'+st.t+'</span>'+(o.demo?'<span class="pill st-done">ตัวอย่าง</span>':'')+'<span class="ord-time">'+whenLabel(num(o.createdAt))+'</span></div>'+
-    '<ul class="ord-items">'+items+'</ul>'+timingHtml(o)+
-    '<div class="ord-mid"><b>'+baht(o.total)+'</b><span class="pill st-done">'+(PAY[o.pay]||'ชำระที่ร้าน')+'</span>'+(o.status==='cancelled'?'':'<span class="pill '+(o.paid?'st-paid':'st-unpaid')+'">'+(o.paid?'รับเงินแล้ว':'ยังไม่ได้รับเงิน')+'</span>')+extra+'</div>'+
-    '<div class="ord-act">'+act+'</div></article>';
+  if(live&&!o.paid&&o.pay==='qr'&&!claimed)extra=expLeft(o)>0?'<span class="pill st-making">QR เหลือ '+mmss(expLeft(o))+'</span>':'<span class="pill st-x">QR หมดเวลา</span>';
+  const sub=phaseSub(o,ph)+(ph==='ready'?q3(o.no):'');
+  return '<article class="ord ph-'+ph+'"><header class="ord-head"><span class="ph-ico">'+OI[P.ic]+'</span><div class="ph-tx"><b class="ph-t">'+P.t+'</b><small class="ph-s">'+esc(sub)+'</small></div><span class="qno">#'+q3(o.no)+'</span></header>'+
+    '<div class="ord-top2">'+(nm?'<span class="ord-name">'+esc(nm)+'</span>':'')+(num(o.round)>1?'<span class="pill st-done">รอบ '+num(o.round)+'</span>':'')+(o.demo?'<span class="pill st-done">ตัวอย่าง</span>':'')+'<span class="ord-time">'+whenLabel(num(o.createdAt))+'</span></div>'+
+    '<ul class="ord-items2">'+items+'</ul>'+stepperHtml(o,ph)+timingHtml(o)+
+    '<div class="ord-mid"><b>'+baht(o.total)+'</b><span class="pill st-done">'+(PAY[o.pay]||'ชำระที่ร้าน')+'</span>'+extra+'</div>'+
+    (main?'<div class="ord-main">'+main+'</div>':'')+(more?'<div class="ord-act">'+more+'</div>':'')+'</article>';
 }
 const isActiveO=o=>['new','making','ready'].indexOf(o.status)>=0||!o.status;
 function ordBase(){
@@ -1487,6 +1594,9 @@ function renderOrders(){
     const paid=base.filter(o=>o.paid&&o.status!=='cancelled');
     $('#h-sum').textContent=S.hLoading?'กำลังโหลด…':dayLabel(S.hdate)+' · '+base.length+' ออเดอร์ · รับเงินแล้ว '+paid.length+' ออเดอร์ รวม '+baht(paid.reduce((a,o)=>a+num(o.total),0));
   }
+  const pc={wait:0,go:0,ready:0,done:0};base.forEach(o=>{const k=phaseOf(o);if(k==='making')pc.go++;else if(pc[k]!=null)pc[k]++;});
+  Object.keys(pc).forEach(k=>{const e=$('#lg-'+k);if(e)e.textContent=pc[k];});
+  document.querySelectorAll('.lg-i').forEach(e=>{if(!e.firstChild)e.innerHTML=OI[e.dataset.ic]||'';});
   renderClrConfirm();
   const chips=past?[['all','ทั้งหมด',base.length],['done','เสร็จสิ้น',cnt('done')],['cancelled','ยกเลิก',cnt('cancelled')],['active','ยังค้าง',base.filter(isActiveO).length]]
     :[['active','ต้องทำ',act.length],['done','เสร็จสิ้น',cnt('done')],['cancelled','ยกเลิก',cnt('cancelled')],['all','ทั้งหมด',base.length]];
@@ -1494,7 +1604,13 @@ function renderOrders(){
   const pool=f==='active'&&!past?act:base;
   let list=f==='active'?pool.filter(isActiveO).sort((a,b)=>(isClaimed(a)?0:1)-(isClaimed(b)?0:1)||num(a.createdAt)-num(b.createdAt)):pool.filter(o=>f==='all'||o.status===f);
   list=list.slice(0,f==='active'?200:100);
-  $('#ord-list').innerHTML=list.length?list.map(orderCard).join(''):'<p class="empty" style="grid-column:1/-1">'+(past?(S.hLoading?'กำลังโหลดออเดอร์…':'ไม่มีออเดอร์ในวันนี้หรือหมวดนี้'):f==='active'?(S.fresh.orders?'ยังไม่มีออเดอร์ที่ต้องทำ ออเดอร์ใหม่จากหน้าร้านจะขึ้นที่นี่ทันที':'กำลังโหลดออเดอร์…'):'ไม่มีรายการในหมวดนี้')+'</p>';
+  const grp=(f==='active'&&!past&&list.length)?groupedHtml(list):null;
+  $('#ord-list').innerHTML=list.length?(grp||list.map(orderCard).join('')):'<p class="empty" style="grid-column:1/-1">'+(past?(S.hLoading?'กำลังโหลดออเดอร์…':'ไม่มีออเดอร์ในวันนี้หรือหมวดนี้'):f==='active'?(S.fresh.orders?'ยังไม่มีออเดอร์ที่ต้องทำ ออเดอร์ใหม่จากหน้าร้านจะขึ้นที่นี่ทันที':'กำลังโหลดออเดอร์…'):'ไม่มีรายการในหมวดนี้')+'</p>';
+}
+function groupedHtml(list){
+  const G=[['go','พร้อมทำ','ชำระแล้ว ลงมือทำได้เลย','check'],['making','กำลังทำ','กดปุ่มเมื่อผลิตเสร็จ','timer'],['ready','ผลิตเสร็จ รอลูกค้ารับ','เรียกคิวให้ลูกค้ามารับ','box'],['wait','รอรับเงิน','ยังไม่ต้องทำจนกว่าจะรับเงิน','coin']];
+  const by={go:[],making:[],ready:[],wait:[]};list.forEach(o=>{const k=phaseOf(o);if(by[k])by[k].push(o);});
+  return G.filter(g=>by[g[0]].length).map(g=>'<section class="ord-grp ph-'+g[0]+'" aria-label="'+g[1]+'"><h3>'+OI[g[3]]+g[1]+'<span class="n">'+by[g[0]].length+'</span><small>'+g[2]+'</small></h3><div class="ord-grp-list">'+by[g[0]].map(orderCard).join('')+'</div></section>').join('');
 }
 function renderClrConfirm(){
   const box=$('#clr-confirm');
