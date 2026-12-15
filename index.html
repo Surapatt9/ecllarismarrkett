@@ -52,7 +52,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 h1,h2,h3,p,ul,ol,dl,dd,fieldset,figure{margin:0;padding:0}
 ul,ol{list-style:none}
 fieldset{border:0;min-width:0}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 svg{display:block}
 :focus-visible{outline:2px solid var(--accent-ring);outline-offset:2px}
@@ -97,8 +97,8 @@ svg{display:block}
 .icon-btn svg{width:18px;height:18px}
 .field{display:grid;gap:6px}
 .field label,legend{font-size:.85rem;font-weight:600;color:var(--ink-2)}
-input,select{min-height:44px;width:100%;border:1px solid var(--line-2);background:var(--surface);border-radius:12px;padding:0 12px}
-input::placeholder{color:var(--ink-2);opacity:.7}
+input,select,textarea{min-height:44px;width:100%;border:1px solid var(--line-2);background:var(--surface);border-radius:12px;padding:0 12px}
+input::placeholder,textarea::placeholder{color:var(--ink-2);opacity:.7}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hint{font-size:.82rem;color:var(--ink-2)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -598,6 +598,10 @@ input::placeholder{color:var(--ink-2);opacity:.7}
 .ph-s{font-size:.82rem;opacity:.92;line-height:1.35}
 .ord-head .qno{font:700 1.7rem/1 var(--display);color:var(--ph-ink)}
 .ord-top2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ord-note{display:flex;gap:8px;align-items:flex-start;margin-block:0;padding:8px 10px;border-radius:12px;background:var(--warn-bg);color:var(--warn);font-size:.92rem;line-height:1.4}
+.ord-note b{flex:none}.ord-note span{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap;color:var(--ink)}
+.field textarea{resize:vertical;min-height:64px;padding:10px 12px;line-height:1.4}
+.opt-t{font-weight:400;color:var(--ink-2);font-size:.85em}
 .ord-items2{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .ord-items2 li{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;border-radius:12px;background:var(--surface-2)}
 .it-art{flex:none;width:42px;height:42px;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:var(--surface)}
@@ -706,6 +710,10 @@ input::placeholder{color:var(--ink-2);opacity:.7}
           <div class="field">
             <label for="f-name"><span data-i="name.label">ชื่อผู้สั่ง</span> <span class="req" data-i="name.req">(จำเป็น)</span></label>
             <input id="f-name" maxlength="30" autocomplete="off" required aria-required="true" data-i-ph="name.ph" placeholder="เช่น ต้น หรือ มายด์">
+          </div>
+          <div class="field">
+            <label for="f-note"><span data-i="note.label">หมายเหตุ</span> <span class="opt-t" data-i="note.opt">(ไม่บังคับ)</span></label>
+            <textarea id="f-note" rows="2" maxlength="200" autocomplete="off" data-i-ph="note.ph" placeholder="เช่น ไม่ใส่ครีมเยอะ ตัดครึ่ง"></textarea>
           </div>
           <fieldset class="pay" id="pay">
             <legend data-i="pay.title">วิธีชำระเงิน</legend>
@@ -1037,6 +1045,9 @@ addI([
  ['cart.empty','ตะกร้ายังว่าง แตะ “เพิ่ม” ที่เมนูเพื่อเริ่มสั่ง','Your cart is empty. Tap “Add” on a menu item to begin.','购物车是空的，点击菜单上的“加入”开始点单。','カートは空です。メニューの「追加」をタップして始めましょう。'],
  ['name.label','ชื่อผู้สั่ง','Your name','订购人姓名','お名前'],
  ['name.req','(จำเป็น)','(required)','（必填）','（必須）'],
+ ['note.label','หมายเหตุ','Note','备注','備考'],
+ ['note.opt','(ไม่บังคับ)','(optional)','（选填）','（任意）'],
+ ['note.ph','เช่น ไม่ใส่ครีมเยอะ ตัดครึ่ง','e.g. less cream, cut in half','例如：少放奶油、切成两半','例：クリーム少なめ、半分にカット'],
  ['name.ph','เช่น ต้น หรือ มายด์','e.g. Ton or Mind','例如：小明','例：たろう'],
  ['pay.title','วิธีชำระเงิน','Payment method','付款方式','お支払い方法'],
  ['pay.counter','ชำระที่ร้าน','Pay at the shop','店内付款','店頭で支払い'],
@@ -1152,6 +1163,7 @@ const fullDT=ms=>fullDate(ms)+' '+hhmm(ms);
 const durTxt=(f=>x=>{if(S.view!=='admin'||LANG==='th')return f(x);const v=LANG;LANG='th';try{return f(x);}finally{LANG=v;}})(ms=>{if(ms<60000)return tr('d.s',{n:Math.max(0,Math.round(ms/1000))});const m=Math.round(ms/60000);return m<60?tr('d.m',{n:m}):tr('d.hm',{h:Math.floor(m/60),m:m%60});});
 const clockTxt=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600);return (h?h+':'+pad(Math.floor(s%3600/60)):Math.floor(s/60))+':'+pad(s%60);};
 const clock=since=>'<b class="clock" data-since="'+num(since)+'">'+clockTxt(Date.now()-num(since))+'</b>';
+const remarkOf=o=>String(o.remark||'').trim();
 const custName=o=>String(o.name||o.note||'').trim();
 const canReceipt=o=>!!o&&!!o.paid&&o.status!=='cancelled';
 const receiptNo=o=>dayKey(num(o.createdAt)).replace(/-/g,'').slice(2)+(num(o.round)>1?'-R'+num(o.round):'')+'-'+q3(o.no);
@@ -1456,7 +1468,7 @@ function receiptHtml(o){
   const kv=(k,v)=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>';
   return '<section class="receipt" aria-label="'+tr('rc.title')+'">'+(paid?'<p class="rc-stamp">'+tr('rc.paid')+'</p>':'')+
     '<div class="rc-head"><b>'+esc(shopName())+'</b><small>'+(paid?tr('rc.head.paid'):o.status==='cancelled'?tr('rc.head.x'):tr('rc.head.unpaid'))+'</small></div>'+
-    '<dl class="rc-meta">'+kv(tr('rc.no'),receiptNo(o))+kv(tr('rc.q'),q3(o.no))+kv(tr('rc.cust'),esc(custName(o)||'-'))+kv(tr('rc.at'),fullDT(num(o.createdAt)))+'</dl>'+
+    '<dl class="rc-meta">'+kv(tr('rc.no'),receiptNo(o))+kv(tr('rc.q'),q3(o.no))+kv(tr('rc.cust'),esc(custName(o)||'-'))+(remarkOf(o)?kv(tr('note.label'),esc(remarkOf(o))):'')+kv(tr('rc.at'),fullDT(num(o.createdAt)))+'</dl>'+
     '<ul class="rc-items">'+rows+'</ul>'+
     '<div class="rc-total"><span>'+tr('total')+'</span><b>'+baht(o.total)+'</b></div>'+
     '<dl class="rc-meta">'+kv(tr('rc.by'),payTxt(o.pay))+kv(tr('rc.status'),statusTxt(o))+(pm?kv(tr('rc.prep'),durTxt(pm)):'')+(o.doneAt?kv(tr('rc.pick'),fullDT(num(o.doneAt))):'')+'</dl>'+
@@ -1574,7 +1586,7 @@ function orderCard(o){
   const fadeH=fd?'<div class="ord-fade" role="timer" aria-label="ลบออกจากคิวใน 5 วินาที"><i style="--dl:-'+Math.max(0,(FADE_MS-(num(S.fade[o.id])-Date.now()))/1000).toFixed(2)+'s"></i></div>':'';
   return '<article class="ord ph-'+ph+'"><header class="ord-head"><span class="ph-ico">'+OI[P.ic]+'</span><div class="ph-tx"><b class="ph-t">'+P.t+'</b><small class="ph-s">'+esc(sub)+'</small></div><span class="qno">#'+q3(o.no)+'</span></header>'+
     '<div class="ord-top2">'+(nm?'<span class="ord-name">'+esc(nm)+'</span>':'')+(num(o.round)>1?'<span class="pill st-done">รอบ '+num(o.round)+'</span>':'')+(o.demo?'<span class="pill st-done">ตัวอย่าง</span>':'')+'<span class="ord-time">'+whenLabel(num(o.createdAt))+'</span></div>'+
-    '<ul class="ord-items2">'+items+'</ul>'+stepperHtml(o,ph)+timingHtml(o)+
+    '<ul class="ord-items2">'+items+'</ul>'+(remarkOf(o)?'<p class="ord-note"><b>หมายเหตุ</b><span>'+esc(remarkOf(o))+'</span></p>':'')+stepperHtml(o,ph)+timingHtml(o)+
     '<div class="ord-mid"><b>'+baht(o.total)+'</b><span class="pill st-done">'+(PAY[o.pay]||'ชำระที่ร้าน')+'</span>'+extra+'</div>'+
     fadeH+(main?'<div class="ord-main">'+main+'</div>':'')+(more?'<div class="ord-act">'+more+'</div>':'')+'</article>';
 }
@@ -2018,7 +2030,7 @@ async function exportPdf(){
 async function receiptPng(o){
   await fontsReady();
   const W=380,SC=3,items=o.items||[],paid=o.paid&&o.status!=='cancelled',pm=prepMs(o);
-  const m1=[[tr('rc.no'),receiptNo(o)],[tr('rc.q'),q3(o.no)],[tr('rc.cust'),custName(o)||'-'],[tr('rc.at'),fullDT(num(o.createdAt))]];
+  const m1=[[tr('rc.no'),receiptNo(o)],[tr('rc.q'),q3(o.no)],[tr('rc.cust'),custName(o)||'-'],...(remarkOf(o)?[[tr('note.label'),remarkOf(o).length>34?remarkOf(o).slice(0,33)+'…':remarkOf(o)]]:[]),[tr('rc.at'),fullDT(num(o.createdAt))]];
   const m2=[[tr('rc.by'),payTxt(o.pay)],[tr('rc.status'),statusTxt(o)]];if(pm)m2.push([tr('rc.prep'),durTxt(pm)]);if(o.doneAt)m2.push([tr('rc.pick'),fullDT(num(o.doneAt))]);
   const H=24+30+20+14+m1.length*20+14+items.length*38+14+36+14+m2.length*20+(paid?52:0)+14+50;
   const c=newCanvas(W,H,SC),P=painter(c.getContext('2d'));let y=24;
@@ -2254,7 +2266,7 @@ const BUCKET='menu-images';
 const tms=v=>v?Date.parse(v):0;
 function imgUrlOf(path){return path&&sb?sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl:'';}
 function mapMenu(r){return {i18n:(r.i18n&&typeof r.i18n==='object')?r.i18n:{},id:r.id,line:r.line||'',name:r.name,desc:r.descr||'',price:num(r.price),art:r.art||'plain',img:r.img_path||'',imgUrl:imgUrlOf(r.img_path),available:r.available!==false,sort:num(r.sort)};}
-function mapOrder(r){return {id:r.id,no:num(r.no),round:num(r.round)||1,clearedAt:tms(r.cleared_at),name:r.customer_name||'',items:(r.items||[]).map(i=>({id:i.id,name:i.name,line:i.line||'',price:num(i.price),qty:num(i.qty)})),total:num(r.total),pay:r.pay,paid:!!r.paid,paidAt:tms(r.paid_at),
+function mapOrder(r){return {id:r.id,no:num(r.no),round:num(r.round)||1,clearedAt:tms(r.cleared_at),name:r.customer_name||'',remark:r.remark||'',items:(r.items||[]).map(i=>({id:i.id,name:i.name,line:i.line||'',price:num(i.price),qty:num(i.qty)})),total:num(r.total),pay:r.pay,paid:!!r.paid,paidAt:tms(r.paid_at),
   payClaimed:!!r.pay_claimed,claimedAt:tms(r.claimed_at),expiresAt:tms(r.expires_at),status:r.status,createdAt:tms(r.created_at),startedAt:tms(r.started_at),readyAt:tms(r.ready_at),doneAt:tms(r.done_at),cancelledAt:tms(r.cancelled_at),demo:!!r.demo};}
 function mapExp(r){return {id:r.id,date:r.date,cat:r.cat,amount:num(r.amount),note:r.note||'',createdAt:tms(r.created_at),demo:!!r.demo};}
 const later=(()=>{const t={};return (k,fn)=>{clearTimeout(t[k]);t[k]=setTimeout(fn,300);};})();
@@ -2288,8 +2300,8 @@ async function placeOrder(){
   const nm=$('#f-name').value.trim();if(!nm){toast(tr('toast.name'));$('#f-name').focus();return;}
   S.placing=true;renderCart();
   try{
-    const d=ok(await sb.rpc('place_order',{p_name:nm.slice(0,30),p_pay:selectedPay(),p_items:lines.map(l=>({id:l.m.id,qty:l.qty}))}));
-    setLast(d,d.token);S.cart={};$('#f-name').value='';LS.set('ks_last',JSON.stringify({id:d.id,token:d.token}));S.cartOpen=true;
+    const d=ok(await sb.rpc('place_order',{p_name:nm.slice(0,30),p_pay:selectedPay(),p_items:lines.map(l=>({id:l.m.id,qty:l.qty})),p_note:($('#f-note').value||'').trim().slice(0,200)}));
+    setLast(d,d.token);S.cart={};$('#f-name').value='';$('#f-note').value='';LS.set('ks_last',JSON.stringify({id:d.id,token:d.token}));S.cartOpen=true;
     loadPopular();if(S.canAdmin)loadOrders().catch(()=>{});
   }catch(e){toast(errMsg(e));}
   S.placing=false;renderPos();
@@ -2527,7 +2539,7 @@ const END_MS=10000;
 const endLeft=()=>Math.max(0,Math.ceil(((S.endAt||0)-Date.now())/1000));
 function endSession(){
   S.endAt=null;S.endStay=null;S.last=null;S.cart={};S.cartOpen=false;
-  $('#f-name').value='';LS.del('ks_last');
+  $('#f-name').value='';$('#f-note').value='';LS.del('ks_last');
   try{sessionStorage.removeItem('ks_w');}catch(e){}
   closeReceipt();
   renderPos();window.scrollTo(0,0);showWelcome();

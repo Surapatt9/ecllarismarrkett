@@ -447,3 +447,65 @@ alter table public.settings drop constraint if exists settings_hot_mode_chk;
 alter table public.settings add constraint settings_hot_mode_chk check (hot_mode in ('auto','manual'));
 alter table public.settings drop constraint if exists settings_hot_order_chk;
 alter table public.settings add constraint settings_hot_order_chk check (cardinality(hot_order) <= 5);
+
+-- ---------- หมายเหตุจากลูกค้า (ไม่บังคับ) ----------
+alter table public.orders add column if not exists remark text not null default '';
+alter table public.orders drop constraint if exists orders_remark_len;
+alter table public.orders add constraint orders_remark_len check (char_length(remark) <= 200);
+create or replace function public.order_json(o public.orders)
+returns jsonb language sql immutable set search_path = public as $$
+  select jsonb_build_object(
+    'id', o.id, 'no', o.no, 'round', o.round, 'customer_name', o.customer_name, 'remark', o.remark, 'items', o.items, 'total', o.total,
+    'pay', o.pay, 'paid', o.paid, 'paid_at', o.paid_at, 'pay_claimed', o.pay_claimed, 'claimed_at', o.claimed_at,
+    'expires_at', o.expires_at, 'status', o.status, 'created_at', o.created_at, 'started_at', o.started_at,
+    'ready_at', o.ready_at, 'done_at', o.done_at, 'cancelled_at', o.cancelled_at);
+$$;
+revoke execute on function public.order_json(public.orders) from public, anon, authenticated;
+drop function if exists public.place_order(text, text, jsonb);
+create or replace function public.place_order(p_name text, p_pay text, p_items jsonb, p_note text default '')
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_name  text := btrim(coalesce(p_name, ''));
+  v_note  text := btrim(coalesce(p_note, ''));
+  v_items jsonb := '[]'::jsonb;
+  v_total numeric(10,2) := 0;
+  v_date  date := (now() at time zone 'Asia/Bangkok')::date;
+  v_no    int;
+  v_round int;
+  r       record;
+  o       public.orders;
+begin
+  if char_length(v_name) < 1 or char_length(v_name) > 30 then raise exception 'กรุณาใส่ชื่อผู้สั่ง (1–30 ตัวอักษร)'; end if;
+  if char_length(v_note) > 200 then raise exception 'หมายเหตุยาวเกินไป (ไม่เกิน 200 ตัวอักษร)'; end if;
+  if p_pay not in ('counter','qr') then raise exception 'วิธีชำระเงินไม่ถูกต้อง'; end if;
+  if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 or jsonb_array_length(p_items) > 30 then
+    raise exception 'ตะกร้าว่างหรือมีรายการมากเกินไป';
+  end if;
+  for r in
+    select m.id, m.name, m.line, m.price, sum(x.qty)::int as qty
+    from jsonb_to_recordset(p_items) as x(id uuid, qty int)
+    join public.menu m on m.id = x.id and m.available
+    group by m.id, m.name, m.line, m.price, m.sort
+    order by m.sort
+  loop
+    if r.qty < 1 or r.qty > 50 then raise exception 'จำนวนสินค้าไม่ถูกต้อง'; end if;
+    v_items := v_items || jsonb_build_object('id', r.id, 'name', r.name, 'line', r.line, 'price', r.price, 'qty', r.qty);
+    v_total := v_total + r.price * r.qty;
+  end loop;
+  if jsonb_array_length(v_items) = 0 then raise exception 'เมนูที่เลือกหมดแล้วหรือไม่มีอยู่'; end if;
+
+  perform pg_advisory_xact_lock(hashtext('orders_no_' || v_date));
+  -- รอบของวัน: ถ้ารอบล่าสุดถูกเคลียร์แล้ว ออเดอร์ใหม่เริ่มรอบใหม่ (คิวกลับมาเริ่ม 1)
+  select coalesce(max(round), 1) into v_round from public.orders where biz_date = v_date;
+  if exists (select 1 from public.orders where biz_date = v_date and round = v_round and cleared_at is not null) then
+    v_round := v_round + 1;
+  end if;
+  select coalesce(max(no), 0) + 1 into v_no from public.orders where biz_date = v_date and round = v_round;
+
+  insert into public.orders (no, round, biz_date, customer_name, remark, items, total, pay, expires_at)
+  values (v_no, v_round, v_date, v_name, v_note, v_items, v_total, p_pay, case when p_pay = 'qr' then now() + interval '10 minutes' end)
+  returning * into o;
+  return public.order_json(o) || jsonb_build_object('token', o.token);
+end $$;
+revoke all on function public.place_order(text, text, jsonb, text) from public;
+grant execute on function public.place_order(text, text, jsonb, text) to anon, authenticated;
