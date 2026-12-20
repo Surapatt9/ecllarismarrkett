@@ -649,6 +649,7 @@ input::placeholder,textarea::placeholder{color:var(--ink-2);opacity:.7}
 .trbox{border:1px dashed var(--line-2);border-radius:12px;padding:8px 10px;margin:8px 0}
 .trbox summary{cursor:pointer;font-weight:600;color:var(--ink-2)}
 .trbox fieldset{border:0;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.tr-auto{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0}.tr-auto small{color:var(--ink-2)}
 .trbox legend{font-weight:700;color:var(--accent-ink);padding:0}
 @media (prefers-reduced-motion:reduce){.w-s,.p-s,.w-spark,.w-start{animation:none}.dish{transition:none}}
 
@@ -836,7 +837,7 @@ input::placeholder,textarea::placeholder{color:var(--ink-2);opacity:.7}
           <form id="set-form" class="form-grid" autocomplete="off">
             <div class="field"><label for="s-name">ชื่อร้าน</label><input id="s-name" maxlength="30" placeholder="ซันโดะครีม"></div>
             <div class="field"><label for="s-tag">คำใต้ชื่อร้าน</label><input id="s-tag" maxlength="40" placeholder="แซนด์วิชครีมญี่ปุ่น"></div>
-            <details class="trbox" id="s-tr"><summary>แปลชื่อร้านเป็นภาษาอื่น (ไม่บังคับ)</summary><fieldset><legend>English</legend><div class="field"><label for="s-en-name">ชื่อร้าน</label><input id="s-en-name" maxlength="30" lang="en"></div><div class="field"><label for="s-en-tag">คำใต้ชื่อร้าน</label><input id="s-en-tag" maxlength="40" lang="en"></div></fieldset><fieldset><legend>中文</legend><div class="field"><label for="s-zh-name">ชื่อร้าน</label><input id="s-zh-name" maxlength="30" lang="zh"></div><div class="field"><label for="s-zh-tag">คำใต้ชื่อร้าน</label><input id="s-zh-tag" maxlength="40" lang="zh"></div></fieldset><fieldset><legend>日本語</legend><div class="field"><label for="s-ja-name">ชื่อร้าน</label><input id="s-ja-name" maxlength="30" lang="ja"></div><div class="field"><label for="s-ja-tag">คำใต้ชื่อร้าน</label><input id="s-ja-tag" maxlength="40" lang="ja"></div></fieldset></details>
+            <details class="trbox" id="s-tr"><summary>คำแปลชื่อร้าน (แปลให้อัตโนมัติตอนบันทึก แก้เองได้)</summary><fieldset><legend>English</legend><div class="field"><label for="s-en-name">ชื่อร้าน</label><input id="s-en-name" maxlength="30" lang="en"></div><div class="field"><label for="s-en-tag">คำใต้ชื่อร้าน</label><input id="s-en-tag" maxlength="40" lang="en"></div></fieldset><fieldset><legend>中文</legend><div class="field"><label for="s-zh-name">ชื่อร้าน</label><input id="s-zh-name" maxlength="30" lang="zh"></div><div class="field"><label for="s-zh-tag">คำใต้ชื่อร้าน</label><input id="s-zh-tag" maxlength="40" lang="zh"></div></fieldset><fieldset><legend>日本語</legend><div class="field"><label for="s-ja-name">ชื่อร้าน</label><input id="s-ja-name" maxlength="30" lang="ja"></div><div class="field"><label for="s-ja-tag">คำใต้ชื่อร้าน</label><input id="s-ja-tag" maxlength="40" lang="ja"></div></fieldset></details>
             <div class="field"><label for="s-pp">เลขพร้อมเพย์ (เบอร์มือถือ 10 หลัก หรือเลขบัตรประชาชน/ภาษี 13 หลัก)</label><input id="s-pp" inputmode="numeric" maxlength="17" placeholder="เว้นว่างไว้ = ใช้ QR ตัวอย่าง"></div>
             <p class="hint">เลขนี้ใช้สร้าง QR รับเงินตามยอดของแต่ละออเดอร์ ทุกคนที่เปิดหน้าร้านจะเห็น QR นี้ตอนสั่งแบบสแกน</p>
             <div><button class="btn primary" type="submit">บันทึกการตั้งค่า</button></div>
@@ -866,7 +867,7 @@ input::placeholder,textarea::placeholder{color:var(--ink-2);opacity:.7}
     <div class="field"><label for="mf-line">ประเภท (ไม่บังคับ)</label><input id="mf-line" maxlength="40" placeholder="เช่น แซนด์วิชครีมญี่ปุ่น"></div>
     <div class="field"><label for="mf-name">ชื่อรสหรือชื่อเมนู</label><input id="mf-name" required maxlength="40" placeholder="เช่น รสสตรอว์เบอร์รี"></div>
     <div class="field"><label for="mf-desc">คำอธิบายสั้น ๆ</label><input id="mf-desc" maxlength="90"></div>
-    <details class="trbox" id="mf-tr"><summary>แปลเป็นภาษาอื่น (ไม่บังคับ เว้นว่าง = ใช้ภาษาไทย)</summary><fieldset><legend>English</legend><div class="field"><label for="mf-en-name">ชื่อรส</label><input id="mf-en-name" maxlength="40" lang="en"></div><div class="field"><label for="mf-en-line">ประเภท</label><input id="mf-en-line" maxlength="40" lang="en"></div><div class="field"><label for="mf-en-desc">คำอธิบาย</label><input id="mf-en-desc" maxlength="90" lang="en"></div></fieldset><fieldset><legend>中文</legend><div class="field"><label for="mf-zh-name">ชื่อรส</label><input id="mf-zh-name" maxlength="40" lang="zh"></div><div class="field"><label for="mf-zh-line">ประเภท</label><input id="mf-zh-line" maxlength="40" lang="zh"></div><div class="field"><label for="mf-zh-desc">คำอธิบาย</label><input id="mf-zh-desc" maxlength="90" lang="zh"></div></fieldset><fieldset><legend>日本語</legend><div class="field"><label for="mf-ja-name">ชื่อรส</label><input id="mf-ja-name" maxlength="40" lang="ja"></div><div class="field"><label for="mf-ja-line">ประเภท</label><input id="mf-ja-line" maxlength="40" lang="ja"></div><div class="field"><label for="mf-ja-desc">คำอธิบาย</label><input id="mf-ja-desc" maxlength="90" lang="ja"></div></fieldset></details>
+    <details class="trbox" id="mf-tr"><summary>คำแปลภาษาอื่น (แปลให้อัตโนมัติตอนบันทึก แก้เองได้)</summary><p class="tr-auto"><button type="button" class="btn ghost sm" data-act="mf-autotr">แปลอัตโนมัติ</button><small>เติมเฉพาะช่องที่ว่าง ถ้าจะแปลใหม่ให้ลบคำแปลเดิมก่อน</small></p><fieldset><legend>English</legend><div class="field"><label for="mf-en-name">ชื่อรส</label><input id="mf-en-name" maxlength="40" lang="en"></div><div class="field"><label for="mf-en-line">ประเภท</label><input id="mf-en-line" maxlength="40" lang="en"></div><div class="field"><label for="mf-en-desc">คำอธิบาย</label><input id="mf-en-desc" maxlength="90" lang="en"></div></fieldset><fieldset><legend>中文</legend><div class="field"><label for="mf-zh-name">ชื่อรส</label><input id="mf-zh-name" maxlength="40" lang="zh"></div><div class="field"><label for="mf-zh-line">ประเภท</label><input id="mf-zh-line" maxlength="40" lang="zh"></div><div class="field"><label for="mf-zh-desc">คำอธิบาย</label><input id="mf-zh-desc" maxlength="90" lang="zh"></div></fieldset><fieldset><legend>日本語</legend><div class="field"><label for="mf-ja-name">ชื่อรส</label><input id="mf-ja-name" maxlength="40" lang="ja"></div><div class="field"><label for="mf-ja-line">ประเภท</label><input id="mf-ja-line" maxlength="40" lang="ja"></div><div class="field"><label for="mf-ja-desc">คำอธิบาย</label><input id="mf-ja-desc" maxlength="90" lang="ja"></div></fieldset></details>
     <div class="field">
       <span class="flabel" id="mf-img-l">รูปเมนู (ไม่บังคับ)</span>
       <div class="img-pick" role="group" aria-labelledby="mf-img-l">
@@ -1867,6 +1868,24 @@ function cartAdd(id,d){
 }
 const TL=['en','zh','ja'];
 function fillTr(pre,src,keys){TL.forEach(l=>{const t=(src&&src[l])||{};keys.forEach(k=>{$('#'+pre+'-'+l+'-'+k).value=t[k]||'';});});}
+const TRL={en:'en',zh:'zh-CN',ja:'ja'},TRC={};
+const unent=t=>{try{return new DOMParser().parseFromString(t,'text/html').documentElement.textContent||t;}catch(e){return t;}};
+async function mt(text,l){
+  const key=l+'|'+text;if(TRC[key])return TRC[key];
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);
+  try{
+    const r=await fetch('https://api.mymemory.translated.net/get?langpair=th|'+TRL[l]+'&q='+encodeURIComponent(text),{signal:ac.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+    const j=await r.json(),t=unent(String((j&&j.responseData&&j.responseData.translatedText)||'')).trim();
+    if(!r.ok||num(j.responseStatus)!==200||!t||/MYMEMORY WARNING|QUERY LENGTH|INVALID LANGUAGE/i.test(t))throw new Error('tr');
+    return TRC[key]=t;
+  }finally{clearTimeout(tm);}
+}
+async function autoTr(pre,keys,src){
+  const jobs=[];
+  TL.forEach(l=>keys.forEach(k=>{const el=$('#'+pre+'-'+l+'-'+k),v=String(src[k]||'').trim();
+    if(el&&v&&!el.value.trim())jobs.push(mt(v,l).then(t=>{if(!el.value.trim())el.value=t.slice(0,el.maxLength>0?el.maxLength:200);return 1;},()=>0));}));
+  const r=await Promise.all(jobs),n=r.filter(Boolean).length;return {n:n,fail:r.length-n};
+}
 function readTr(pre,keys){const o={};TL.forEach(l=>{const t={};keys.forEach(k=>{const v=$('#'+pre+'-'+l+'-'+k).value.trim();if(v)t[k]=v;});if(Object.keys(t).length)o[l]=t;});return o;}
 function openMenuSheet(id){
   S.editId=id||null;
@@ -2175,6 +2194,7 @@ document.addEventListener('click',ev=>{
     case 'rc-open':openReceipt(id);break;
     case 'rc-close':closeReceipt();break;
     case 'rc-save':if(S.endAt)S.endAt=Date.now()+15000;saveReceipt(id||S.rcId);break;
+    case 'mf-autotr':{b.disabled=true;const t0=b.textContent;b.textContent='กำลังแปล…';autoTr('mf',['name','line','desc'],{name:$('#mf-name').value,line:$('#mf-line').value,desc:$('#mf-desc').value}).then(r=>{b.disabled=false;b.textContent=t0;toast(r.fail?'แปลไม่สำเร็จ '+r.fail+' ช่อง ลองใหม่อีกครั้ง':r.n?'แปลแล้ว '+r.n+' ช่อง ตรวจดูก่อนบันทึก':'ไม่มีช่องว่างให้แปล');});break;}
     case 'mf-img-pick':$('#mf-file').click();break;
     case 'mf-img-crop':recrop();break;
     case 'cr-asp':CR.asp=k;CR.z=1;resetCenter();layoutCrop();$('#cr-zoom').value=1;requestAnimationFrame(drawCrop);break;
@@ -2333,6 +2353,10 @@ async function saveMenu(){
   await guarded('m:'+(id||'new'),async()=>{
     btn.disabled=true;btn.textContent=S.mimg.mode==='new'?'กำลังอัปโหลดรูป…':'กำลังบันทึก…';
     try{
+      btn.textContent='กำลังแปลภาษา…';
+      const at=await autoTr('mf',['name','line','desc'],{name:row.name,line:row.line,desc:row.descr});row.i18n=readTr('mf',['name','line','desc']);
+      if(at.fail)S.trWarn=1;
+      btn.textContent=S.mimg.mode==='new'?'กำลังอัปโหลดรูป…':'กำลังบันทึก…';
       let img=old;
       if(S.mimg.mode==='new'){
         const ext=S.mimg.blob.type==='image/webp'?'webp':'jpg',path='menu/'+(id||'x')+'-'+Date.now().toString(36)+'.'+ext;
@@ -2342,7 +2366,7 @@ async function saveMenu(){
       if(cur)ok(await sb.from('menu').update(row).eq('id',cur.id));
       else{if(id)row.id=id;ok(await sb.from('menu').insert(row));}
       if(old&&old!==img)sb.storage.from(BUCKET).remove([old]).catch(()=>{});
-      await loadMenu();closeMenuSheet();toast('บันทึกเมนูแล้ว');
+      await loadMenu();closeMenuSheet();toast(S.trWarn?'บันทึกเมนูแล้ว แต่แปลบางภาษาไม่สำเร็จ เปิดแก้แล้วบันทึกอีกครั้งเพื่อแปลใหม่':'บันทึกเมนูแล้ว');S.trWarn=0;
     }finally{btn.disabled=false;btn.textContent='บันทึก';}
   });
 }
@@ -2367,7 +2391,7 @@ async function saveSettings(ev){
   ev.preventDefault();
   const name=$('#s-name').value.trim()||'ซันโดะครีม',tag=$('#s-tag').value.trim().slice(0,40)||'แซนด์วิชครีมญี่ปุ่น',pp=$('#s-pp').value.replace(/\D/g,'');
   if(pp&&!((pp.length===10&&pp[0]==='0')||pp.length===13)){toast('เลขพร้อมเพย์ต้องเป็นเบอร์มือถือ 10 หลักที่ขึ้นต้นด้วย 0 หรือเลข 13 หลัก');return;}
-  await guarded('settings',async()=>{ok(await sb.from('settings').update({name:name,tagline:tag,i18n:readTr('s',['name','tag']),promptpay:pp,updated_at:new Date().toISOString()}).eq('id',1));S.dirty={name:false,pp:false,tag:false,tr:false};await loadSettings();toast('บันทึกการตั้งค่าแล้ว');});
+  await guarded('settings',async()=>{await autoTr('s',['name','tag'],{name:name,tag:tag});ok(await sb.from('settings').update({name:name,tagline:tag,i18n:readTr('s',['name','tag']),promptpay:pp,updated_at:new Date().toISOString()}).eq('id',1));S.dirty={name:false,pp:false,tag:false,tr:false};await loadSettings();toast('บันทึกการตั้งค่าแล้ว');});
 }
 
 /* ----- sign-in and roles ----- */
