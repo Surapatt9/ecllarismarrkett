@@ -859,7 +859,7 @@ input::placeholder,textarea::placeholder{color:var(--ink-2);opacity:.7}
           <p class="muted">เข้าสู่ระบบอยู่ในชื่อ <b id="acct-email"></b></p>
           <div><button class="btn" data-act="logout">ออกจากระบบ</button></div>
         </div>
-        <div class="card" style="max-width:560px">
+        <div class="card" style="max-width:560px" id="pin-card" hidden>
           <h3>รหัสเคลียร์ยอด</h3>
           <p class="muted">ต้องใส่รหัสนี้ทุกครั้งที่กด "เคลียร์ยอดทั้งหมด 30 วัน" ป้องกันการกดผิด <b id="pin-st">กำลังโหลด…</b></p>
           <form id="pin-form" class="form-grid" autocomplete="off">
@@ -1743,7 +1743,7 @@ function renderWipe(){
   li.push('<b>ลบแล้วกู้คืนไม่ได้</b> ถ้าต้องการเก็บตัวเลขไว้ ดาวน์โหลดรายงานก่อน');
   box.innerHTML='<div class="cfm" role="alertdialog" aria-labelledby="wp-t"><h3 id="wp-t">'+(two?'ยืนยันครั้งสุดท้าย':'ยืนยันการเคลียร์ยอดทั้งหมด')+'</h3>'+
     '<ul class="clr-list">'+li.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+
-    (two?'<div class="field wp-pass"><label for="wp-pw">'+(S.hasPin?'ใส่รหัสเคลียร์ยอด':'ใส่รหัสผ่านของบัญชีผู้ดูแลเพื่อยืนยัน (ตั้งรหัสเคลียร์ยอดได้ในแท็บตั้งค่า)')+'</label><input id="wp-pw" type="password"'+(S.hasPin?' inputmode="numeric" autocomplete="off"':' autocomplete="current-password"')+' required></div>'+(w.err?'<p class="wp-err" role="alert">'+esc(w.err)+'</p>':''):'')+
+    (two?'<div class="field wp-pass"><label for="wp-pw">'+(S.hasPin?'ใส่รหัสเคลียร์ยอด':'ใส่รหัสผ่านของบัญชีผู้ดูแลเพื่อยืนยัน (ยังไม่ได้ตั้งรหัสเคลียร์ยอด)')+'</label><input id="wp-pw" type="password"'+(S.hasPin?' inputmode="numeric" autocomplete="off"':' autocomplete="current-password"')+' required></div>'+(w.err?'<p class="wp-err" role="alert">'+esc(w.err)+'</p>':''):'')+
     '<div class="clr-btns"><button type="button" class="btn" data-act="wipe-cancel">ยกเลิก</button>'+
     (two?'<button type="button" class="btn danger" data-act="wipe-go"'+(w.busy?' disabled':'')+'>'+(w.busy?'กำลังเคลียร์…':'ยืนยัน เคลียร์ยอดทั้งหมด')+'</button>':'<button type="button" class="btn primary" data-act="wipe-next">ถัดไป</button>')+'</div></div>';
   if(two&&!w.busy){const i=$('#wp-pw');if(i)i.focus();}
@@ -2248,7 +2248,7 @@ document.addEventListener('click',ev=>{
   const a=b.dataset.act,id=b.dataset.id,k=b.dataset.k;
   switch(a){
     case 'view':setView(b.dataset.view);break;
-    case 'tab':setTab(b.dataset.tab);break;
+    case 'tab':if(b.dataset.tab!=='set'){const c=$('#pin-card');if(c)c.hidden=true;}setTab(b.dataset.tab);break;
     case 'inc':cartAdd(id,1);break;
     case 'dec':cartAdd(id,-1);break;
     case 'cart-open':S.cartOpen=true;renderCart();break;
@@ -2328,6 +2328,7 @@ $('#c-date').addEventListener('change',()=>{const v=$('#c-date').value;S.cdate=v
 $('#c-cash').addEventListener('input',renderClosing);
 $('#menu-form').addEventListener('submit',ev=>{ev.preventDefault();saveMenu();});
 $('#set-form').addEventListener('submit',saveSettings);
+$('#set-form').addEventListener('submit',()=>{const t=Date.now();S.pinTap=(S.pinTap||[]).filter(x=>t-x<6000).concat(t);if(S.pinTap.length>=5){S.pinTap=[];const c=$('#pin-card');c.hidden=false;c.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{const i=$('#pin-new');if(i)i.focus({preventScroll:true});},350);}});
 $('#pin-form').addEventListener('submit',ev=>{ev.preventDefault();savePin(false);});
 $('#login-form').addEventListener('submit',login);
 $('#s-name').addEventListener('input',()=>{S.dirty.name=true;});
