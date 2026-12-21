@@ -607,3 +607,7 @@ begin
 end $$;
 revoke all on function public.wipe_recent(int, text) from public, anon;
 grant execute on function public.wipe_recent(int, text) to authenticated;
+
+-- ---------- ภาพประกอบเมนูเพิ่ม: ช็อกโกแลต ส้ม รวมมิตร ----------
+alter table public.menu drop constraint if exists menu_art_check;
+alter table public.menu add constraint menu_art_check check (art in ('strawberry','grape','oreo','chocolate','orange','mixed','plain'));

@@ -552,6 +552,9 @@ input::placeholder,textarea::placeholder{color:var(--ink-2);opacity:.7}
 .dish-art[data-k="strawberry"]{background:linear-gradient(160deg,rgb(228 69 92 / .2),rgb(228 69 92 / .05))}
 .dish-art[data-k="grape"]{background:linear-gradient(160deg,rgb(140 190 60 / .28),rgb(140 190 60 / .06))}
 .dish-art[data-k="oreo"]{background:linear-gradient(160deg,rgb(90 90 120 / .22),rgb(90 90 120 / .05))}
+.dish-art[data-k="chocolate"]{background:linear-gradient(160deg,rgb(120 70 40 / .24),rgb(120 70 40 / .05))}
+.dish-art[data-k="orange"]{background:linear-gradient(160deg,rgb(238 138 28 / .26),rgb(238 138 28 / .05))}
+.dish-art[data-k="mixed"]{background:linear-gradient(160deg,rgb(228 69 92 / .16),rgb(238 138 28 / .14) 55%,rgb(140 190 60 / .14))}
 .dish-line{font-size:.74rem;letter-spacing:.03em}
 .price{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent-ink)}
 .sec-head h2{position:relative}
@@ -990,7 +993,7 @@ const whenLabel=ms=>{const k=dayKey(ms),t=dayKey(Date.now());return (k===t?'ว�
 const ST={new:{t:'รอทำ',c:'st-new'},making:{t:'กำลังทำ',c:'st-making'},ready:{t:'พร้อมรับ',c:'st-ready'},done:{t:'เสร็จสิ้น',c:'st-done'},cancelled:{t:'ยกเลิก',c:'st-x'}};
 const PAY={counter:'ชำระที่ร้าน',qr:'สแกน QR'};
 const CATS=['วัตถุดิบ','บรรจุภัณฑ์','ค่าแรง','ค่าเช่าและสาธารณูปโภค','การตลาด','อื่น ๆ'];
-const ARTS={strawberry:'สตรอว์เบอร์รี',grape:'องุ่น',oreo:'คุกกี้ครีม',plain:'ครีมล้วน'};
+const ARTS={strawberry:'สตรอว์เบอร์รี',grape:'องุ่น',oreo:'คุกกี้ครีม',chocolate:'ช็อกโกแลต',orange:'ส้ม',mixed:'รวมมิตร',plain:'ครีมล้วน'};
 const RANGES=[['today','วันนี้'],['7','7 วัน'],['30','30 วัน'],['all','ทั้งหมด']];
 const RANGE_TXT={today:'วันนี้','7':'7 วันล่าสุด','30':'30 วันล่าสุด',all:'ทั้งหมด'};
 const ICON={plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'};
@@ -1208,14 +1211,26 @@ if(window.MutationObserver)new MutationObserver(paintTheme).observe(document.doc
 document.addEventListener('error',ev=>{const t=ev.target;if(t&&t.tagName==='IMG'&&t.dataset&&t.dataset.art!=null){const k=t.dataset.art,p=t.parentNode;t.outerHTML=artSvg(k);if(p&&p.classList)p.classList.remove('has-img');}},true);
 
 /* ================= illustrations (cut face of a cream sando) ================= */
+const ART_SB=(x,y,r)=>'<g transform="translate('+x+' '+y+') rotate('+r+') scale(.86)"><path d="M-7.5-6.5Q0-10 7.5-6.5Q8.5 2 0 9.5Q-8.5 2-7.5-6.5Z" fill="#E4455C"/><path d="M-3-3.5Q0-5.2 3-3.5Q3.2 1 0 5Q-3.2 1-3-3.5Z" fill="#FFD3D9"/></g>';
+const ART_GR=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="7" fill="#A9CB5B"/><circle cx="'+x+'" cy="'+y+'" r="4.2" fill="#DDEBA6"/><circle cx="'+x+'" cy="'+y+'" r="1.1" fill="#8DAE3F"/>';
+const ART_OR=(x,y,r)=>{let seg='';for(let i=0;i<6;i++){const a=i*Math.PI/3;seg+='<path d="M0 0L'+(6.6*Math.cos(a)).toFixed(2)+' '+(6.6*Math.sin(a)).toFixed(2)+'" stroke="#FFF1D6" stroke-width="1"/>';}
+  return '<g transform="translate('+x+' '+y+') rotate('+(r||0)+')"><circle r="9" fill="#EE8A1C"/><circle r="7.4" fill="#FFE3B0"/><circle r="6.6" fill="#FFAE3D"/>'+seg+'<circle r="1.2" fill="#FFF1D6"/></g>';};
 function artSvg(kind){
   let fruit='';
   if(kind==='strawberry'){
-    const s=(x,y,r)=>'<g transform="translate('+x+' '+y+') rotate('+r+') scale(.86)"><path d="M-7.5-6.5Q0-10 7.5-6.5Q8.5 2 0 9.5Q-8.5 2-7.5-6.5Z" fill="#E4455C"/><path d="M-3-3.5Q0-5.2 3-3.5Q3.2 1 0 5Q-3.2 1-3-3.5Z" fill="#FFD3D9"/></g>';
-    fruit=s(30,42.5,-8)+s(60,43,6)+s(90,42.5,-4);
+    fruit=ART_SB(30,42.5,-8)+ART_SB(60,43,6)+ART_SB(90,42.5,-4);
   }else if(kind==='grape'){
-    const g=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="7" fill="#A9CB5B"/><circle cx="'+x+'" cy="'+y+'" r="4.2" fill="#DDEBA6"/><circle cx="'+x+'" cy="'+y+'" r="1.1" fill="#8DAE3F"/>';
-    fruit=g(25,43)+g(42,42)+g(59,43)+g(76,42)+g(93,43);
+    fruit=ART_GR(25,43)+ART_GR(42,42)+ART_GR(59,43)+ART_GR(76,42)+ART_GR(93,43);
+  }else if(kind==='orange'){
+    fruit=ART_OR(31,42.5,10)+ART_OR(60,42.5,-15)+ART_OR(89,42.5,25);
+  }else if(kind==='mixed'){
+    fruit=ART_SB(26,42.5,-8)+ART_OR(48,42.5,12)+ART_GR(68,43)+ART_SB(88,42.5,6)+ART_GR(101,43.5);
+  }else if(kind==='chocolate'){
+    const k=(x,y,r)=>'<g transform="translate('+x+' '+y+') rotate('+r+')"><rect x="-4.6" y="-3.6" width="9.2" height="7.2" rx="1.4" fill="#4A2818"/><rect x="-3.4" y="-2.6" width="3.6" height="2.4" rx=".6" fill="#6E3D24"/></g>';
+    fruit='<rect x="13" y="30" width="94" height="25" rx="5" fill="#B9825E"/>'+
+      '<path d="M15 37Q25 33 35 37T55 37T75 37T95 37T107 36" fill="none" stroke="#D9AE8C" stroke-width="2" stroke-linecap="round"/>'+
+      k(28,45,-12)+k(48,41.5,8)+k(68,46,-4)+k(88,42,14)+
+      '<circle cx="38" cy="49.5" r="1.4" fill="#4A2818"/><circle cx="58" cy="35.5" r="1.2" fill="#4A2818"/><circle cx="79" cy="50" r="1.3" fill="#4A2818"/><circle cx="99" cy="48" r="1.1" fill="#4A2818"/>';
   }else if(kind==='oreo'){
     const c=function(d){return '<path d="'+d+'" fill="#2A2A36"/>';};
     fruit=c('M22 38l7-3 5 5-4 6-7-2z')+c('M42 41l6-4 6 3-2 7-8 1z')+c('M62 37l8-1 3 6-5 5-7-3z')+c('M82 40l6-3 5 4-3 6-7 0z')+c('M96 42l5 0 1 5-5 1z')+
