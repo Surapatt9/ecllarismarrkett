@@ -532,3 +532,78 @@ begin
 end $$;
 revoke all on function public.wipe_recent(int) from public, anon;
 grant execute on function public.wipe_recent(int) to authenticated;
+-- ---------- รหัสเคลียร์ยอด (เก็บเป็น bcrypt ในตารางที่อ่านไม่ได้จากหน้าเว็บ) ----------
+create table if not exists public.app_secrets (
+  id            int primary key default 1 check (id = 1),
+  wipe_pin_hash text,
+  wipe_fails    int not null default 0,
+  wipe_lock     timestamptz,
+  updated_at    timestamptz not null default now()
+);
+insert into public.app_secrets (id) values (1) on conflict do nothing;
+alter table public.app_secrets enable row level security;
+revoke all on public.app_secrets from public, anon, authenticated;
+
+create or replace function public.fresh_password(p_secs int default 300)
+returns boolean language sql stable set search_path = public as $$
+  select coalesce((select max((a->>'timestamp')::bigint) from jsonb_array_elements(coalesce(auth.jwt()->'amr','[]'::jsonb)) a
+                   where a->>'method' = 'password'), 0) >= extract(epoch from now())::bigint - p_secs;
+$$;
+revoke all on function public.fresh_password(int) from public, anon;
+grant execute on function public.fresh_password(int) to authenticated;
+
+create or replace function public.wipe_pin_status()
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'ไม่มีสิทธิ์'; end if;
+  return exists (select 1 from public.app_secrets where id = 1 and wipe_pin_hash is not null);
+end $$;
+revoke all on function public.wipe_pin_status() from public, anon;
+grant execute on function public.wipe_pin_status() to authenticated;
+
+create or replace function public.set_wipe_pin(p_pin text)
+returns boolean language plpgsql security definer set search_path = public, extensions as $$
+declare v text := btrim(coalesce(p_pin, ''));
+begin
+  if not public.is_admin() then raise exception 'ไม่มีสิทธิ์'; end if;
+  if not public.fresh_password(300) then raise exception 'กรุณาใส่รหัสผ่านบัญชีอีกครั้ง'; end if;
+  if v <> '' and (char_length(v) < 4 or char_length(v) > 20) then raise exception 'รหัสเคลียร์ยอดต้องยาว 4–20 ตัว'; end if;
+  update public.app_secrets set wipe_pin_hash = case when v = '' then null else crypt(v, gen_salt('bf', 10)) end,
+    wipe_fails = 0, wipe_lock = null, updated_at = now() where id = 1;
+  return v <> '';
+end $$;
+revoke all on function public.set_wipe_pin(text) from public, anon;
+grant execute on function public.set_wipe_pin(text) to authenticated;
+
+drop function if exists public.wipe_recent(int);
+create or replace function public.wipe_recent(p_days int default 30, p_pin text default null)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_days int := least(greatest(coalesce(p_days, 30), 1), 30);
+  v_from date := (now() at time zone 'Asia/Bangkok')::date - (v_days - 1);
+  s public.app_secrets;
+  n_o int; n_e int; n_c int;
+begin
+  if not public.is_admin() then raise exception 'ไม่มีสิทธิ์เคลียร์ยอด'; end if;
+  select * into s from public.app_secrets where id = 1 for update;
+  if s.wipe_pin_hash is not null then
+    if s.wipe_lock is not null and s.wipe_lock > now() then
+      return jsonb_build_object('ok', false, 'error', 'ใส่รหัสผิดหลายครั้ง ล็อกไว้ถึง ' || to_char(s.wipe_lock at time zone 'Asia/Bangkok', 'HH24:MI') || ' น.');
+    end if;
+    if p_pin is null or crypt(btrim(p_pin), s.wipe_pin_hash) <> s.wipe_pin_hash then
+      update public.app_secrets set
+        wipe_lock = case when wipe_fails + 1 >= 5 then now() + interval '10 minutes' end,
+        wipe_fails = case when wipe_fails + 1 >= 5 then 0 else wipe_fails + 1 end where id = 1;
+      return jsonb_build_object('ok', false, 'error', 'รหัสเคลียร์ยอดไม่ถูกต้อง');
+    end if;
+    update public.app_secrets set wipe_fails = 0, wipe_lock = null where id = 1;
+  elsif not public.fresh_password(300) then
+    raise exception 'กรุณาใส่รหัสผ่านอีกครั้งก่อนเคลียร์ยอด';
+  end if;
+  delete from public.orders where biz_date >= v_from; get diagnostics n_o = row_count;
+  delete from public.expenses where date >= v_from; get diagnostics n_e = row_count;
+  delete from public.day_closings where biz_date >= v_from; get diagnostics n_c = row_count;
+  return jsonb_build_object('ok', true, 'from', v_from, 'orders', n_o, 'expenses', n_e, 'closings', n_c);
+end $$;
+revoke all on function public.wipe_recent(int, text) from public, anon;
+grant execute on function public.wipe_recent(int, text) to authenticated;

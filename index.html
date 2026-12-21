@@ -859,6 +859,17 @@ input::placeholder,textarea::placeholder{color:var(--ink-2);opacity:.7}
           <p class="muted">เข้าสู่ระบบอยู่ในชื่อ <b id="acct-email"></b></p>
           <div><button class="btn" data-act="logout">ออกจากระบบ</button></div>
         </div>
+        <div class="card" style="max-width:560px">
+          <h3>รหัสเคลียร์ยอด</h3>
+          <p class="muted">ต้องใส่รหัสนี้ทุกครั้งที่กด "เคลียร์ยอดทั้งหมด 30 วัน" ป้องกันการกดผิด <b id="pin-st">กำลังโหลด…</b></p>
+          <form id="pin-form" class="form-grid" autocomplete="off">
+            <div class="field"><label for="pin-new">รหัสเคลียร์ยอดใหม่ (4–20 ตัว)</label><input id="pin-new" type="password" inputmode="numeric" minlength="4" maxlength="20" autocomplete="new-password"></div>
+            <div class="field"><label for="pin-new2">ใส่รหัสใหม่อีกครั้ง</label><input id="pin-new2" type="password" inputmode="numeric" minlength="4" maxlength="20" autocomplete="new-password"></div>
+            <div class="field"><label for="pin-acct">รหัสผ่านบัญชีผู้ดูแล (เพื่อยืนยันว่าเป็นคุณ)</label><input id="pin-acct" type="password" autocomplete="current-password"></div>
+            <p class="wp-err" id="pin-err" role="alert" hidden></p>
+            <div class="row-btns"><button class="btn primary" type="submit" id="pin-save">บันทึกรหัส</button><button class="btn danger" type="button" data-act="pin-del" id="pin-del" hidden>ยกเลิกรหัส</button></div>
+          </form>
+        </div>
         <div class="card" style="max-width:560px" id="demo-card" hidden>
           <h3>ข้อมูลตัวอย่าง</h3>
           <p class="muted" id="demo-count"></p>
@@ -1732,20 +1743,37 @@ function renderWipe(){
   li.push('<b>ลบแล้วกู้คืนไม่ได้</b> ถ้าต้องการเก็บตัวเลขไว้ ดาวน์โหลดรายงานก่อน');
   box.innerHTML='<div class="cfm" role="alertdialog" aria-labelledby="wp-t"><h3 id="wp-t">'+(two?'ยืนยันครั้งสุดท้าย':'ยืนยันการเคลียร์ยอดทั้งหมด')+'</h3>'+
     '<ul class="clr-list">'+li.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+
-    (two?'<div class="field wp-pass"><label for="wp-pw">ใส่รหัสผ่านของบัญชีผู้ดูแลเพื่อยืนยัน</label><input id="wp-pw" type="password" autocomplete="current-password" required></div>'+(w.err?'<p class="wp-err" role="alert">'+esc(w.err)+'</p>':''):'')+
+    (two?'<div class="field wp-pass"><label for="wp-pw">'+(S.hasPin?'ใส่รหัสเคลียร์ยอด':'ใส่รหัสผ่านของบัญชีผู้ดูแลเพื่อยืนยัน (ตั้งรหัสเคลียร์ยอดได้ในแท็บตั้งค่า)')+'</label><input id="wp-pw" type="password"'+(S.hasPin?' inputmode="numeric" autocomplete="off"':' autocomplete="current-password"')+' required></div>'+(w.err?'<p class="wp-err" role="alert">'+esc(w.err)+'</p>':''):'')+
     '<div class="clr-btns"><button type="button" class="btn" data-act="wipe-cancel">ยกเลิก</button>'+
     (two?'<button type="button" class="btn danger" data-act="wipe-go"'+(w.busy?' disabled':'')+'>'+(w.busy?'กำลังเคลียร์…':'ยืนยัน เคลียร์ยอดทั้งหมด')+'</button>':'<button type="button" class="btn primary" data-act="wipe-next">ถัดไป</button>')+'</div></div>';
   if(two&&!w.busy){const i=$('#wp-pw');if(i)i.focus();}
+}
+async function loadPin(){if(!S.canAdmin)return;const r=await sb.rpc('wipe_pin_status');if(!r.error)S.hasPin=!!r.data;paintPin();}
+function paintPin(){const st=$('#pin-st');if(!st)return;st.textContent=S.hasPin==null?'':S.hasPin?'(ตั้งรหัสไว้แล้ว)':'(ยังไม่ได้ตั้ง ตอนนี้ใช้รหัสผ่านบัญชีแทน)';$('#pin-del').hidden=!S.hasPin;$('#pin-save').textContent=S.hasPin?'เปลี่ยนรหัส':'บันทึกรหัส';}
+async function savePin(del){
+  const e=$('#pin-err'),show=m=>{e.textContent=m;e.hidden=!m;};
+  const n1=del?'':$('#pin-new').value.trim(),n2=$('#pin-new2').value.trim(),pw=$('#pin-acct').value,em=S.session&&S.session.user&&S.session.user.email;
+  if(!del&&(n1.length<4||n1.length>20)){show('รหัสเคลียร์ยอดต้องยาว 4–20 ตัว');return;}
+  if(!del&&n1!==n2){show('รหัสใหม่สองช่องไม่ตรงกัน');return;}
+  if(!pw){show('ใส่รหัสผ่านบัญชีผู้ดูแลก่อน');return;}
+  show('');const b=del?$('#pin-del'):$('#pin-save');b.disabled=true;
+  try{
+    const a=await sb.auth.signInWithPassword({email:em,password:pw});
+    if(a.error){show('รหัสผ่านบัญชีไม่ถูกต้อง');return;}
+    const r=await sb.rpc('set_wipe_pin',{p_pin:n1});
+    if(r.error){show(r.error.message||'บันทึกไม่สำเร็จ');return;}
+    S.hasPin=!!r.data;['#pin-new','#pin-new2','#pin-acct'].forEach(x=>$(x).value='');paintPin();toast(del?'ยกเลิกรหัสเคลียร์ยอดแล้ว':'บันทึกรหัสเคลียร์ยอดแล้ว');
+  }catch(x){show('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง');}finally{b.disabled=false;}
 }
 async function doWipe(){
   const w=S.wipe,pw=($('#wp-pw')||{}).value||'',em=S.session&&S.session.user&&S.session.user.email;
   if(!w)return;if(!pw){w.err='ใส่รหัสผ่านก่อน';renderWipe();return;}
   w.busy=true;w.err='';renderWipe();
   try{
-    const a=await sb.auth.signInWithPassword({email:em,password:pw});
-    if(a.error){w.busy=false;w.err='รหัสผ่านไม่ถูกต้อง ลองใหม่อีกครั้ง';renderWipe();return;}
-    const r=await sb.rpc('wipe_recent',{p_days:WIPE_DAYS});
-    if(r.error){w.busy=false;w.err=r.error.message||'เคลียร์ยอดไม่สำเร็จ';renderWipe();return;}
+    if(!S.hasPin){const a=await sb.auth.signInWithPassword({email:em,password:pw});
+      if(a.error){w.busy=false;w.err='รหัสผ่านไม่ถูกต้อง ลองใหม่อีกครั้ง';renderWipe();return;}}
+    const r=await sb.rpc('wipe_recent',{p_days:WIPE_DAYS,p_pin:S.hasPin?pw:null});
+    if(r.error||!r.data||r.data.ok===false){w.busy=false;w.err=(r.data&&r.data.error)||(r.error&&r.error.message)||'เคลียร์ยอดไม่สำเร็จ';renderWipe();return;}
     S.wipe=null;const d=r.data||{};
     await Promise.all([loadOrders(),loadExpenses(),loadClosings()]).catch(()=>{});
     renderWipe();toast('เคลียร์ยอดแล้ว: ลบ '+num(d.orders)+' ออเดอร์ '+num(d.expenses)+' รายจ่าย '+num(d.closings)+' วันที่ปิดยอด');
@@ -2255,7 +2283,8 @@ document.addEventListener('click',ev=>{
     case 'o-paid':patchOrder(id,{paid:true,paidAt:Date.now()});break;
     case 'o-cancel':if(arm('cancel:'+id))patchOrder(id,{status:'cancelled',cancelledAt:Date.now()});else renderOrders();break;
     case 'range':S.range=k;renderSummary();break;
-    case 'wipe-start':S.wipe={step:1};renderWipe();break;
+    case 'pin-del':savePin(true);break;
+    case 'wipe-start':S.wipe={step:1};renderWipe();loadPin().then(()=>{if(S.wipe&&S.wipe.step===1)renderWipe();}).catch(()=>{});break;
     case 'wipe-cancel':S.wipe=null;renderWipe();break;
     case 'wipe-next':if(S.wipe){S.wipe.step=2;renderWipe();}break;
     case 'wipe-go':doWipe();break;
@@ -2299,6 +2328,7 @@ $('#c-date').addEventListener('change',()=>{const v=$('#c-date').value;S.cdate=v
 $('#c-cash').addEventListener('input',renderClosing);
 $('#menu-form').addEventListener('submit',ev=>{ev.preventDefault();saveMenu();});
 $('#set-form').addEventListener('submit',saveSettings);
+$('#pin-form').addEventListener('submit',ev=>{ev.preventDefault();savePin(false);});
 $('#login-form').addEventListener('submit',login);
 $('#s-name').addEventListener('input',()=>{S.dirty.name=true;});
 $('#s-pp').addEventListener('input',()=>{S.dirty.pp=true;});
@@ -2456,7 +2486,7 @@ async function refreshRole(){
   const s=await sb.auth.getSession();S.session=s.data&&s.data.session||null;
   if(S.session){const r=await sb.rpc('is_admin');S.canAdmin=!!r.data;}else S.canAdmin=false;
   S.assets=S.canAdmin?true:null;
-  if(S.canAdmin){try{await Promise.all([loadOrders(),loadExpenses(),loadClosings()]);}catch(e){S.slow=true;}subscribeAdmin();}
+  if(S.canAdmin){loadPin().catch(()=>{});try{await Promise.all([loadOrders(),loadExpenses(),loadClosings()]);}catch(e){S.slow=true;}subscribeAdmin();}
   else{S.orders=[];S.expenses=[];S.closings=[];S.loaded.orders=true;unsubscribeAdmin();}
   sched();
 }
