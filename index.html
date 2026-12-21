@@ -571,6 +571,12 @@ input::placeholder,textarea::placeholder{color:var(--ink-2);opacity:.7}
 .clr-btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .btn.danger[disabled]{opacity:.5}
 .cfm{border:2px solid var(--bad);border-radius:14px;padding:12px;margin-top:12px;display:grid;gap:10px;background:var(--surface)}
+.wipe-card{margin-top:16px;border:1px solid var(--bad)}
+.wipe-card h3{color:var(--bad)}
+.wipe-sub{margin:0 0 10px;color:var(--ink-2)}
+.wp-pass{display:grid;gap:6px}
+.wp-pass input{max-width:320px}
+.wp-err{color:var(--bad);font-weight:600;margin:0}
 .cfm h3{margin:0;color:var(--bad)}
 .hot-admin{margin-bottom:14px;display:grid;gap:10px}
 .hot-admin h3{margin:0}.hot-admin .hint{margin:0}
@@ -823,6 +829,11 @@ input::placeholder,textarea::placeholder{color:var(--ink-2);opacity:.7}
             <div id="exp-list"></div>
           </section>
         </div>
+        <section class="card wipe-card" aria-labelledby="wp-h">
+          <div class="card-h"><h3 id="wp-h">เคลียร์ระบบ</h3></div>
+          <p class="wipe-sub">ลบออเดอร์ รายจ่าย และยอดที่ปิดไว้ของ 30 วันล่าสุดทั้งหมด เมนูและการตั้งค่าร้านยังอยู่ ใช้ตอนเริ่มขายจริงหรือล้างข้อมูลทดลอง</p>
+          <div id="wp-box"></div>
+        </section>
       </div>
 
       <div id="p-menu" class="panel" hidden>
@@ -1708,7 +1719,40 @@ function renderClConfirm(k,c,f){
     '<ul class="clr-list">'+warns.map(w=>'<li>'+w+'</li>').join('')+'</ul>'+
     '<div class="clr-btns"><button type="button" class="btn" data-act="cfm-cancel">ยกเลิก</button>'+(two?'<button type="button" class="btn danger" data-act="cfm-go">'+(close?'ยืนยัน ปิดยอดเลย':'ยืนยัน เคลียร์ยอดเลย')+'</button>':'<button type="button" class="btn primary" data-act="cfm-next">ถัดไป</button>')+'</div>';
 }
+const WIPE_DAYS=30;
+const wipeFrom=()=>dayKey(Date.now()-(WIPE_DAYS-1)*864e5);
+function wipeStats(){const f=wipeFrom(),os=S.orders.filter(o=>dayKey(o.createdAt)>=f),es=S.expenses.filter(e=>e.date>=f);
+  return {from:f,o:os.length,inc:os.filter(o=>o.paid&&o.status!=='cancelled').reduce((a,o)=>a+o.total,0),act:os.filter(o=>!o.clearedAt&&['new','making','ready'].indexOf(o.status)>=0).length,e:es.length,exp:es.reduce((a,e)=>a+e.amount,0),c:S.closings.filter(c=>c.date>=f).length};}
+function renderWipe(){
+  const box=$('#wp-box');if(!box)return;const w=S.wipe;
+  if(!w){box.innerHTML='<button type="button" class="btn danger" data-act="wipe-start">เคลียร์ยอดทั้งหมด 30 วัน</button>';return;}
+  const st=wipeStats(),two=w.step===2;
+  const li=['ออเดอร์ <b>'+st.o+'</b> รายการ (รายรับ '+baht(st.inc)+')','รายจ่าย <b>'+st.e+'</b> รายการ ('+baht(st.exp)+')','ยอดที่ปิดไว้ <b>'+st.c+'</b> วัน','ตั้งแต่วันที่ <b>'+esc(dayLabel(st.from))+'</b> ถึงวันนี้'];
+  if(st.act)li.push('<b>คำเตือน:</b> มี '+st.act+' ออเดอร์ที่ยังทำอยู่ จะถูกลบด้วย ลูกค้าที่รอจะไม่เห็นออเดอร์อีก');
+  li.push('<b>ลบแล้วกู้คืนไม่ได้</b> ถ้าต้องการเก็บตัวเลขไว้ ดาวน์โหลดรายงานก่อน');
+  box.innerHTML='<div class="cfm" role="alertdialog" aria-labelledby="wp-t"><h3 id="wp-t">'+(two?'ยืนยันครั้งสุดท้าย':'ยืนยันการเคลียร์ยอดทั้งหมด')+'</h3>'+
+    '<ul class="clr-list">'+li.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+
+    (two?'<div class="field wp-pass"><label for="wp-pw">ใส่รหัสผ่านของบัญชีผู้ดูแลเพื่อยืนยัน</label><input id="wp-pw" type="password" autocomplete="current-password" required></div>'+(w.err?'<p class="wp-err" role="alert">'+esc(w.err)+'</p>':''):'')+
+    '<div class="clr-btns"><button type="button" class="btn" data-act="wipe-cancel">ยกเลิก</button>'+
+    (two?'<button type="button" class="btn danger" data-act="wipe-go"'+(w.busy?' disabled':'')+'>'+(w.busy?'กำลังเคลียร์…':'ยืนยัน เคลียร์ยอดทั้งหมด')+'</button>':'<button type="button" class="btn primary" data-act="wipe-next">ถัดไป</button>')+'</div></div>';
+  if(two&&!w.busy){const i=$('#wp-pw');if(i)i.focus();}
+}
+async function doWipe(){
+  const w=S.wipe,pw=($('#wp-pw')||{}).value||'',em=S.session&&S.session.user&&S.session.user.email;
+  if(!w)return;if(!pw){w.err='ใส่รหัสผ่านก่อน';renderWipe();return;}
+  w.busy=true;w.err='';renderWipe();
+  try{
+    const a=await sb.auth.signInWithPassword({email:em,password:pw});
+    if(a.error){w.busy=false;w.err='รหัสผ่านไม่ถูกต้อง ลองใหม่อีกครั้ง';renderWipe();return;}
+    const r=await sb.rpc('wipe_recent',{p_days:WIPE_DAYS});
+    if(r.error){w.busy=false;w.err=r.error.message||'เคลียร์ยอดไม่สำเร็จ';renderWipe();return;}
+    S.wipe=null;const d=r.data||{};
+    await Promise.all([loadOrders(),loadExpenses(),loadClosings()]).catch(()=>{});
+    renderWipe();toast('เคลียร์ยอดแล้ว: ลบ '+num(d.orders)+' ออเดอร์ '+num(d.expenses)+' รายจ่าย '+num(d.closings)+' วันที่ปิดยอด');
+  }catch(e){if(S.wipe){S.wipe.busy=false;S.wipe.err='เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง';renderWipe();}}
+}
 function renderClosing(){
+  if(!S.wipe||S.wipe.step===1)renderWipe();
   const k=S.cdate,f=dayFigures(k),c=S.closings.find(x=>x.date===k),today=dayKey(Date.now());
   const dEl=$('#c-date');if(dEl.value!==k)dEl.value=k;dEl.max=today;
   const key=k+'|'+(c?c.closedAt:'-');
@@ -2211,6 +2255,10 @@ document.addEventListener('click',ev=>{
     case 'o-paid':patchOrder(id,{paid:true,paidAt:Date.now()});break;
     case 'o-cancel':if(arm('cancel:'+id))patchOrder(id,{status:'cancelled',cancelledAt:Date.now()});else renderOrders();break;
     case 'range':S.range=k;renderSummary();break;
+    case 'wipe-start':S.wipe={step:1};renderWipe();break;
+    case 'wipe-cancel':S.wipe=null;renderWipe();break;
+    case 'wipe-next':if(S.wipe){S.wipe.step=2;renderWipe();}break;
+    case 'wipe-go':doWipe();break;
     case 'close-day':S.cfm={kind:'close',step:1,k:S.cdate};renderClosing();break;
     case 'close-undo':S.cfm={kind:'undo',step:1,k:S.cdate};renderClosing();break;
     case 'cfm-cancel':S.cfm=null;renderClosing();break;

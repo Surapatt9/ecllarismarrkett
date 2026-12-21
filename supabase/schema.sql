@@ -509,3 +509,26 @@ begin
 end $$;
 revoke all on function public.place_order(text, text, jsonb, text) from public;
 grant execute on function public.place_order(text, text, jsonb, text) to anon, authenticated;
+
+-- ---------- เคลียร์ยอดทั้งหมดย้อนหลัง 30 วัน (ต้องใส่รหัสผ่านใหม่ภายใน 5 นาที) ----------
+create or replace function public.wipe_recent(p_days int default 30)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_days int := least(greatest(coalesce(p_days, 30), 1), 30);
+  v_from date := (now() at time zone 'Asia/Bangkok')::date - (v_days - 1);
+  v_pw bigint;
+  n_o int; n_e int; n_c int;
+begin
+  if not public.is_admin() then raise exception 'ไม่มีสิทธิ์เคลียร์ยอด'; end if;
+  select max((a->>'timestamp')::bigint) into v_pw
+    from jsonb_array_elements(coalesce(auth.jwt()->'amr', '[]'::jsonb)) a where a->>'method' = 'password';
+  if v_pw is null or v_pw < extract(epoch from now())::bigint - 300 then
+    raise exception 'กรุณาใส่รหัสผ่านอีกครั้งก่อนเคลียร์ยอด';
+  end if;
+  delete from public.orders where biz_date >= v_from; get diagnostics n_o = row_count;
+  delete from public.expenses where date >= v_from; get diagnostics n_e = row_count;
+  delete from public.day_closings where biz_date >= v_from; get diagnostics n_c = row_count;
+  return jsonb_build_object('from', v_from, 'orders', n_o, 'expenses', n_e, 'closings', n_c);
+end $$;
+revoke all on function public.wipe_recent(int) from public, anon;
+grant execute on function public.wipe_recent(int) to authenticated;
