@@ -81,6 +81,9 @@ async function init() {
   const back = restoreLast().then(() => { S.restored = true; if (parse() === 'order') route(); });
   const r = await Promise.allSettled([loadMenu(), loadSettings(), loadPopular(), back]);
   clearTimeout(slow); S.menuErr = r[0].status === 'rejected' && !S.got.menu; S.slow = !S.menuErr && r.slice(0, 2).some(x => x.status === 'rejected'); sched();
+  /* เน็ตสะดุดตอนเปิดหน้า: ลองใหม่เองจนกว่าจะได้ ลูกค้าไม่ต้องรีเฟรช */
+  const heal = () => Promise.all([loadMenu(), loadSettings()]).then(() => { S.menuErr = S.slow = false; sched(); }, () => setTimeout(heal, 8000));
+  if (r.slice(0, 2).some(x => x.status === 'rejected')) setTimeout(heal, 5000);
   sb.channel('sando-public')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'menu' }, () => later('menu', () => loadMenu().catch(() => {})))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'settings' }, () => later('set', () => loadSettings().catch(() => {}))).subscribe();
