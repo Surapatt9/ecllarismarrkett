@@ -116,6 +116,7 @@ small{font-size:.875rem}
 .field{display:grid;gap:6px;align-content:start}
 .field label,.pay legend,.arts legend,.trs legend{font-weight:500}
 .field label small,.arts legend small{color:var(--ink-2);font-weight:400}
+.field label .req{color:var(--bad);font-weight:500}
 :where(input:not([type=radio],[type=checkbox],[type=range],[type=file])),select,textarea{width:100%;min-height:48px;padding:10px 14px;border:1px solid #8E9A8F;border-radius:10px;background:var(--card);line-height:1.5;transition:border-color .16s,box-shadow .16s}
 textarea{display:block;resize:none}
 select{appearance:none;padding-right:38px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%2354645A' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center}

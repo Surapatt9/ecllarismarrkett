@@ -58,6 +58,7 @@ export const SRV = {
   ['menu.loading', 'กำลังโหลดเมนู', 'Loading menu', '正在加载菜单', 'メニューを読み込み中'],
   ['cart.title', 'ตะกร้า', 'Cart', '购物车', 'カート'],
   ['name.label', 'ชื่อผู้สั่ง', 'Your name', '订购人姓名', 'お名前'],
+  ['name.req', '(บังคับ)', '(required)', '（必填）', '（必須）'],
   ['note.label', 'หมายเหตุ', 'Note', '备注', '備考'],
   ['note.opt', '(ไม่บังคับ)', '(optional)', '（选填）', '（任意）'],
   ['note.ph', 'เช่น ไม่ใส่ครีมเยอะ ตัดครึ่ง', 'e.g. less cream, cut in half', '例如：少放奶油、切成两半', '例：クリーム少なめ、半分にカット'],
