@@ -2,7 +2,7 @@
 import { $, $$, esc, num, baht, sum, q3, hhmm, clock, mmss, ico, SS, calm } from './util.js';
 import { S, DEF_NAME, DEF_TAG, QR_TTL, END_MS, MAX_QTY } from './state.js';
 import { LANG, tr } from './i18n.js';
-import { on, toast, errMsg, guarded, paint, openLayer, closeLayer, isOpen, onDismiss, confirmBox } from './ui.js';
+import { ACT, on, toast, errMsg, guarded, paint, openLayer, closeLayer, isOpen, onDismiss, confirmBox } from './ui.js';
 import { sb, sched, loadMenu, loadPopular, sendOrder, customerAction, forgetLast, isLive, expLeft, canReceipt, qrOpen, qrSvg, promptPayPayload } from './data.js';
 import { receiptHtml, saveReceipt } from './receipt.js';
 import { go, back } from './route.js';
@@ -286,7 +286,7 @@ on({
   'order-open'() { go('order'); },
   jump(b) { const k = b.dataset.k; if (S.route !== 'home') { go(''); setTimeout(() => jump(k), 60); } else jump(k); },
   'new-order'() {
-    const o = S.last, run = () => { forgetLast(); S.endStay = null; go('', true); };
+    const o = S.last, run = () => { forgetLast(); S.endStay = null; go('', true); setTimeout(() => ACT.tour(), 320); };
     if (o && isLive(o)) confirmBox({ title: tr('o.new.t'), html: '<p>' + tr('o.new.p', { q: '<b>' + q3(o.no) + '</b>' }) + '</p>', ok: tr('o.new.ok'), no: tr('cancel') }, run); else run();
   },
   claim() { custAct('claim'); }, unclaim() { S.claimSeen = null; custAct('unclaim'); }, 'qr-renew'() { custAct('renew'); }, 'to-counter'() { custAct('to_counter'); },

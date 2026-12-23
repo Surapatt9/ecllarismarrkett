@@ -74,6 +74,7 @@ document.addEventListener('keydown', ev => { if (!isOpen('tour')) return; if (ev
 /* ---------- จบรอบ: ได้ใบเสร็จแล้วนับถอยหลัง 10 วินาที กลับหน้าต้อนรับให้ลูกค้าคนต่อไป ---------- */
 function endSession() {
   forgetLast(); S.endStay = null; S.cart = {}; SS.del('ks_cart'); SS.del('ks_w');
+  LS.del('ks_tour'); /* ลูกค้าคนต่อไปต้องได้ดูบทสอนด้วย */
   $('#f-name').value = ''; $('#f-note').value = ''; S.featId = null;
   go('', true); scrollTo(0, 0); showWelcome();
 }
